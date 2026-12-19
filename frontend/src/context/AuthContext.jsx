@@ -1,134 +1,107 @@
-/* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState, useEffect, useCallback } from "react";
+"use client";
 
-export const AuthContext = createContext();
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { api, getStoredToken, setStoredToken, setUnauthorizedHandler } from "@/lib/api";
 
-const API_BASE = "http://localhost:5000/api/auth";
+const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(() => localStorage.getItem("token") || localStorage.getItem("civic_pulse_token"));
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem("user") || localStorage.getItem("civic_pulse_user");
-    return saved ? JSON.parse(saved) : null;
-  });
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [sessionMessage, setSessionMessage] = useState("");
 
-  const logout = useCallback(() => {
-    setToken(null);
+  const logout = useCallback((message = "") => {
+    setStoredToken(null);
     setUser(null);
-    localStorage.removeItem("token");
-    localStorage.removeItem("civic_pulse_token");
-    localStorage.removeItem("user");
-    localStorage.removeItem("civic_pulse_user");
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("civic_pulse_user");
+    }
+    setSessionMessage(message);
   }, []);
 
   useEffect(() => {
-    const verifyToken = async () => {
-      const storedToken = localStorage.getItem("token") || localStorage.getItem("civic_pulse_token");
-      if (!storedToken) {
-        setLoading(false);
-        return;
+    setUnauthorizedHandler((msg) => {
+      const hadToken = Boolean(getStoredToken());
+      if (hadToken) {
+        logout(msg || "Your session expired. Please sign in again.");
       }
-
-      try {
-        const response = await fetch(`${API_BASE}/me`, {
-          headers: {
-            Authorization: `Bearer ${storedToken}`
-          }
-        });
-
-        if (response.ok) {
-          const userData = await response.json();
-          setUser(userData);
-          localStorage.setItem("user", JSON.stringify(userData));
-          localStorage.setItem("civic_pulse_user", JSON.stringify(userData));
-        } else {
-          logout();
-        }
-      } catch (err) {
-        console.error("Auth verification failed:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    verifyToken();
+    });
   }, [logout]);
 
-  const login = async (arg1, arg2) => {
-    // If called with (userData, token)
-    if (typeof arg1 === "object" && typeof arg2 === "string") {
-      setUser(arg1);
-      setToken(arg2);
-      localStorage.setItem("user", JSON.stringify(arg1));
-      localStorage.setItem("civic_pulse_user", JSON.stringify(arg1));
-      localStorage.setItem("token", arg2);
-      localStorage.setItem("civic_pulse_token", arg2);
-      return { user: arg1, token: arg2 };
+  const refreshUser = useCallback(async () => {
+    const token = getStoredToken();
+    if (!token) {
+      setUser(null);
+      setLoading(false);
+      return null;
     }
 
-    // Otherwise called with (email, password)
-    const email = arg1;
-    const password = arg2;
-
-    const response = await fetch(`${API_BASE}/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to log in");
+    try {
+      const res = await api.get("/auth/me");
+      if (res?.user) {
+        setUser(res.user);
+        localStorage.setItem("civic_pulse_user", JSON.stringify(res.user));
+        return res.user;
+      }
+    } catch {
+      logout();
+    } finally {
+      setLoading(false);
     }
+    return null;
+  }, [logout]);
 
-    setToken(data.token);
-    setUser(data.user);
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("civic_pulse_token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user));
-    localStorage.setItem("civic_pulse_user", JSON.stringify(data.user));
-    return data;
+  useEffect(() => {
+    refreshUser();
+  }, [refreshUser]);
+
+  const login = async (email, password) => {
+    setSessionMessage("");
+    const res = await api.post("/auth/login", { email, password }, { auth: false });
+    setStoredToken(res.token);
+    setUser(res.user);
+    localStorage.setItem("civic_pulse_user", JSON.stringify(res.user));
+    return res.user;
   };
 
-  const register = async (name, email, password, ward) => {
-    const response = await fetch(`${API_BASE}/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password, ward })
-    });
+  const register = async (payload) => {
+    setSessionMessage("");
+    const res = await api.post("/auth/register", payload, { auth: false });
+    setStoredToken(res.token);
+    setUser(res.user);
+    localStorage.setItem("civic_pulse_user", JSON.stringify(res.user));
+    return res.user;
+  };
 
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to register");
-    }
-
-    setToken(data.token);
-    setUser(data.user);
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("civic_pulse_token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user));
-    localStorage.setItem("civic_pulse_user", JSON.stringify(data.user));
-    return data;
+  const updateProfile = async (payload) => {
+    const res = await api.patch("/auth/profile", payload);
+    setUser(res.user);
+    localStorage.setItem("civic_pulse_user", JSON.stringify(res.user));
+    return res.user;
   };
 
   return (
     <AuthContext.Provider
       value={{
-        token,
         user,
         loading,
+        sessionMessage,
+        clearSessionMessage: () => setSessionMessage(""),
+        isAuthenticated: Boolean(user),
         login,
         register,
         logout,
-        isAuthenticated: !!user
+        refreshUser,
+        updateProfile
       }}
     >
       {children}
     </AuthContext.Provider>
   );
-};
+}
 
-export const useAuth = () => useContext(AuthContext);
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
+  return ctx;
+}

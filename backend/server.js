@@ -1,39 +1,28 @@
-const express = require("express");
-const mongoose = require("mongoose");
-const cors = require("cors");
-const dotenv = require("dotenv");
-const path = require("path");
+const app = require("./src/app");
+const env = require("./src/config/env");
+const { connectDB } = require("./src/config/db");
+const { seedData } = require("./src/seed/seed");
+const User = require("./src/models/User");
 
-dotenv.config();
+async function startServer() {
+  try {
+    const dbInfo = await connectDB();
 
-const app = express();
+    // Only auto-seed when explicitly running on the ephemeral demo fallback DB
+    if (dbInfo.mode === "memory-fallback") {
+      const userCount = await User.countDocuments();
+      if (userCount === 0) {
+        await seedData();
+      }
+    }
 
-app.use(cors());
-app.use(express.json());
-
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
-
-app.use("/api/auth", require("./routes/authRoutes"));
-app.use("/api/issues", require("./routes/issueRoutes"));
-app.use("/api/polls", require("./routes/pollRoutes"));
-app.use("/api/notifications", require("./routes/notificationRoutes"));
-app.use("/api/admin", require("./routes/adminRoutes"));
-
-app.get("/", (req, res) => {
-  res.json({
-    message: "Civic Pulse API is running"
-  });
-});
-
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("MongoDB Connected");
-
-    app.listen(process.env.PORT || 5000, () => {
-      console.log(`Server running on port ${process.env.PORT || 5000}`);
+    app.listen(env.PORT, () => {
+      console.log(`Civic Pulse API listening on http://localhost:${env.PORT}`);
     });
-  })
-  .catch((error) => {
-    console.log("Database connection error:", error.message);
-  });
+  } catch (err) {
+    console.error("Failed to start server:", err.message);
+    process.exit(1);
+  }
+}
+
+startServer();

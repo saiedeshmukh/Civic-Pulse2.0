@@ -11,6 +11,8 @@ frontend/.env
 !.env.example
 
 # Build outputs
+.next/
+frontend/.next/
 frontend/dist/
 dist/
 
