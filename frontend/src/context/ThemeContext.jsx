@@ -12,13 +12,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     const saved = localStorage.getItem("civic_pulse_theme");
-    const initial =
-      saved === "dark" || saved === "light"
-        ? saved
-        : window.matchMedia &&
-          window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
+    const initial = saved === "dark" ? "dark" : "light";
     setTheme(initial);
     document.documentElement.setAttribute("data-theme", initial);
   }, []);

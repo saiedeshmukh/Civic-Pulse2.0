@@ -97,10 +97,11 @@ export default function OrbitalLogoLoader({
           <path
             d="M 86.5 34.5 A 35.5 35.5 0 1 0 86.5 85.5 L 77.5 76.2 A 23.2 23.2 0 1 1 77.5 43.8 Z"
             fill={`url(#${cGradId})`}
+            className="orbital-emblem-c"
           />
 
           {/* 3. STATIONARY CITY SKYLINE */}
-          <g fill={`url(#${bldgGradId})`}>
+          <g fill={`url(#${bldgGradId})`} className="orbital-skyline">
             <polygon points="41,77 41,62 48,57 48,77" />
             <path d="M51 77V52h3v-4h1.6v4H59v25H51Z" />
             <rect x="61.5" y="60" width="5" height="17" rx="0.5" />
@@ -112,8 +113,9 @@ export default function OrbitalLogoLoader({
             <path
               d="M66.5 36.5c-4.2 0-7.6 3.3-7.6 7.4 0 5.1 7.6 12.6 7.6 12.6s7.6-7.5 7.6-12.6c0-4.1-3.4-7.4-7.6-7.4Z"
               fill="#A7391E"
+              className="orbital-pin-body"
             />
-            <circle cx="66.5" cy="43.8" r="2.6" fill="#FFFFFF" />
+            <circle cx="66.5" cy="43.8" r="2.6" fill="#FFFFFF" className="orbital-pin-dot" />
           </g>
 
           {/* 5. FRONT HALF OF ORBITAL RING (passes in front of stationary C emblem) */}

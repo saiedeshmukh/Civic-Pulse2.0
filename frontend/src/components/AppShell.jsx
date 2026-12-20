@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -14,18 +14,19 @@ import {
   Building2,
   Users,
   ShieldCheck,
-  LogOut,
-  PanelLeftClose,
-  PanelLeftOpen,
   Menu,
   X,
   CheckCheck,
-  Send
+  Send,
+  Sun,
+  Moon
 } from "lucide-react";
 import Logo from "./Logo";
 import OrbitalLogoLoader from "./OrbitalLogoLoader";
 import SarthiAssistant from "./SarthiAssistant";
+import PortalSidebar from "./PortalSidebar";
 import { useAuth } from "@/context/AuthContext";
+import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
 import { api, subscribeApiActivity } from "@/lib/api";
 import { formatDateTime, getDashboardPathForRole } from "@/lib/constants";
@@ -33,33 +34,65 @@ import { formatDateTime, getDashboardPathForRole } from "@/lib/constants";
 function getNavItemsForRole(role) {
   if (role === "admin") {
     return [
-      { href: "/admin", label: "Overview", icon: ShieldCheck, exact: true },
-      { href: "/admin/issues", label: "Issues", icon: ClipboardList },
-      { href: "/admin/departments", label: "Departments", icon: Building2 },
-      { href: "/admin/users", label: "Users", icon: Users },
-      { href: "/admin/polls", label: "Polls", icon: Vote },
-      { href: "/admin/notifications", label: "Broadcasts", icon: Send },
-      { href: "/issues", label: "Public Board", icon: Globe }
+      { type: "link", href: "/admin", label: "Overview", icon: ShieldCheck, exact: true },
+      {
+        type: "group",
+        id: "admin-operations",
+        label: "Operations",
+        icon: ClipboardList,
+        children: [
+          { href: "/admin/issues", label: "Issues", icon: ClipboardList },
+          { href: "/admin/departments", label: "Departments", icon: Building2 },
+          { href: "/admin/users", label: "Users", icon: Users }
+        ]
+      },
+      {
+        type: "group",
+        id: "admin-engagement",
+        label: "Engagement",
+        icon: Vote,
+        children: [
+          { href: "/admin/polls", label: "Polls", icon: Vote },
+          { href: "/admin/notifications", label: "Broadcasts", icon: Send }
+        ]
+      },
+      { type: "link", href: "/issues", label: "Public Board", icon: Globe }
     ];
   }
   if (role === "department") {
     return [
-      { href: "/department", label: "Overview", icon: LayoutDashboard, exact: true },
-      { href: "/department/issues", label: "Assigned Issues", icon: ClipboardList },
-      { href: "/issues", label: "Public Board", icon: Globe },
-      { href: "/polls", label: "Polls", icon: Vote },
-      { href: "/notifications", label: "Notifications", icon: Bell },
-      { href: "/profile", label: "Profile", icon: User }
+      { type: "link", href: "/department", label: "Overview", icon: LayoutDashboard, exact: true },
+      {
+        type: "group",
+        id: "dept-issues",
+        label: "Issues",
+        icon: ClipboardList,
+        children: [
+          { href: "/department/issues", label: "Assigned Issues", icon: ClipboardList },
+          { href: "/issues", label: "Public Board", icon: Globe }
+        ]
+      },
+      { type: "link", href: "/polls", label: "Polls", icon: Vote },
+      { type: "link", href: "/notifications", label: "Notifications", icon: Bell, showUnread: true },
+      { type: "link", href: "/profile", label: "Profile", icon: User }
     ];
   }
   return [
-    { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-    { href: "/report", label: "Report Issue", icon: FilePlus2 },
-    { href: "/my-issues", label: "My Complaints", icon: ClipboardList },
-    { href: "/issues", label: "Community", icon: Globe },
-    { href: "/polls", label: "Polls", icon: Vote },
-    { href: "/notifications", label: "Notifications", icon: Bell },
-    { href: "/profile", label: "Profile", icon: User }
+    { type: "link", href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
+    {
+      type: "group",
+      id: "citizen-issues",
+      label: "Issues",
+      icon: ClipboardList,
+      children: [
+        { href: "/report", label: "Report Issue", icon: FilePlus2 },
+        { href: "/my-issues", label: "My Complaints", icon: ClipboardList },
+        { href: "/issues", label: "Community", icon: Globe }
+      ]
+    },
+    { type: "link", href: "/polls", label: "Polls", icon: Vote },
+    { type: "link", href: "/notifications", label: "Notifications", icon: Bell, showUnread: true },
+    { type: "link", href: "/profile", label: "Profile", icon: User }
   ];
 }
 
@@ -67,6 +100,7 @@ export default function AppShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const toast = useToast();
+  const { theme, toggleTheme } = useTheme();
   const { user, loading: authLoading, isAuthenticated, logout } = useAuth();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -120,13 +154,23 @@ export default function AppShell({ children }) {
     if (saved === "true") setCollapsed(true);
   }, []);
 
-  const toggleCollapse = () => {
+  const toggleCollapse = useCallback(() => {
     setCollapsed((prev) => {
       const next = !prev;
       localStorage.setItem("cp_sidebar_collapsed", String(next));
       return next;
     });
-  };
+  }, []);
+
+  const closeMobileMenu = useCallback(() => {
+    setMobileOpen(false);
+  }, []);
+
+  const userRole = user?.role;
+  const navItems = useMemo(
+    () => (userRole ? getNavItemsForRole(userRole) : []),
+    [userRole]
+  );
 
   const fetchNotifications = useCallback(async () => {
     if (!isAuthenticated) return;
@@ -234,6 +278,16 @@ export default function AppShell({ children }) {
             </nav>
 
             <div className="pub-actions">
+              <button
+                type="button"
+                className="icon-btn-sm theme-toggle-btn"
+                onClick={toggleTheme}
+                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              >
+                <Moon size={17} className="theme-icon-moon" aria-hidden="true" />
+                <Sun size={17} className="theme-icon-sun" aria-hidden="true" />
+              </button>
               {isAuthenticated ? (
                 <Link
                   href={getDashboardPathForRole(user.role)}
@@ -299,7 +353,6 @@ export default function AppShell({ children }) {
   }
 
   // Authenticated collapsible sidebar portal layout
-  const navItems = getNavItemsForRole(user.role);
   const roleLabel =
     user.role === "admin"
       ? "Administrator"
@@ -309,91 +362,18 @@ export default function AppShell({ children }) {
 
   return (
     <div className={`portal-shell ${collapsed ? "sidebar-collapsed" : ""}`}>
-      {/* Mobile Backdrop */}
-      {mobileOpen && (
-        <div
-          className="sidebar-backdrop"
-          onClick={() => setMobileOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Collapsible Sidebar */}
-      <aside
-        className={`portal-sidebar ${mobileOpen ? "is-mobile-open" : ""}`}
-        aria-label="Sidebar navigation"
-      >
-        <div className="sidebar-top">
-          <Logo
-            href={getDashboardPathForRole(user.role)}
-            compact={collapsed}
-          />
-          <button
-            type="button"
-            className="sidebar-collapse-btn desktop-only"
-            onClick={toggleCollapse}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          >
-            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-          </button>
-          <button
-            type="button"
-            className="icon-btn-sm mobile-only"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Close menu"
-          >
-            <X size={17} />
-          </button>
-        </div>
-
-        <nav className="sidebar-nav">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = item.exact
-              ? pathname === item.href
-              : pathname === item.href || pathname.startsWith(item.href + "/");
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`sidebar-link ${active ? "active" : ""}`}
-                title={collapsed ? item.label : undefined}
-              >
-                <Icon size={18} strokeWidth={active ? 2.2 : 1.8} />
-                {!collapsed && <span>{item.label}</span>}
-                {!collapsed && item.href === "/notifications" && unreadCount > 0 && (
-                  <span className="sidebar-badge">{unreadCount}</span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="sidebar-footer">
-          <Link href="/profile" className="sidebar-user" title={user.name}>
-            <span className="user-avatar">
-              {user.name?.slice(0, 2).toUpperCase()}
-            </span>
-            {!collapsed && (
-              <span className="user-meta">
-                <strong>{user.name}</strong>
-                <span>{roleLabel}</span>
-              </span>
-            )}
-          </Link>
-          <button
-            type="button"
-            className="sidebar-logout"
-            onClick={handleLogout}
-            title="Sign out"
-            aria-label="Sign out"
-          >
-            <LogOut size={16} />
-            {!collapsed && <span>Sign out</span>}
-          </button>
-        </div>
-      </aside>
+      <PortalSidebar
+        user={user}
+        roleLabel={roleLabel}
+        navItems={navItems}
+        pathname={pathname}
+        unreadCount={unreadCount}
+        collapsed={collapsed}
+        onToggleCollapse={toggleCollapse}
+        mobileOpen={mobileOpen}
+        onCloseMobile={closeMobileMenu}
+        onLogout={handleLogout}
+      />
 
       {/* Main Content Area */}
       <div className="portal-body">
@@ -417,6 +397,16 @@ export default function AppShell({ children }) {
           </div>
 
           <div className="portal-topbar-right">
+            <button
+              type="button"
+              className="icon-btn-sm theme-toggle-btn"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              <Moon size={17} className="theme-icon-moon" aria-hidden="true" />
+              <Sun size={17} className="theme-icon-sun" aria-hidden="true" />
+            </button>
             {/* Animated Notification Panel */}
             <div className="notif-wrapper" ref={notifRef}>
               <button
