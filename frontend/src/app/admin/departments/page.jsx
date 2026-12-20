@@ -200,7 +200,7 @@ function AdminDepartmentsContent() {
             </div>
           </div>
 
-          <div style={{ display: "flex", gap: 10 }}>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <button type="submit" className="btn-primary">
               {editingId ? "Update Department" : "Create Department"}
             </button>

@@ -142,7 +142,7 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        <p style={{ fontSize: 13.5, color: "var(--ink-secondary)", textAlign: "center" }}>
+        <p style={{ fontSize: 13.5, color: "var(--ivory-soft)", textAlign: "center" }}>
           Already registered?{" "}
           <Link href="/login" className="link-accent">
             Sign in

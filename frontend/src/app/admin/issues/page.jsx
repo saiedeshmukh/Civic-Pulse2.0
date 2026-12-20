@@ -128,44 +128,47 @@ function AdminIssuesContent() {
         <EmptyState title="No issues found" message="Try clearing your search or filters." />
       ) : (
         <>
-          <div className="card">
+          <div className="card table-card">
             <div className="table-wrap">
-              <table className="data-table">
+              <table className="data-table responsive-table admin-issues-table">
                 <thead>
                   <tr>
-                    <th>ID</th>
-                    <th>Issue</th>
-                    <th>Priority</th>
-                    <th>Department</th>
-                    <th>Status</th>
-                    <th>Filed</th>
-                    <th>Actions</th>
+                    <th className="col-id">ID</th>
+                    <th className="col-issue">Issue</th>
+                    <th className="col-priority">Priority</th>
+                    <th className="col-department">Department</th>
+                    <th className="col-status">Status</th>
+                    <th className="col-date">Filed</th>
+                    <th className="col-actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {issues.map((issue) => (
                     <tr key={issue._id}>
-                      <td><span className="tracking-code">{issue.trackingId}</span></td>
-                      <td>
-                        <Link href={`/issues/${issue.trackingId}`} className="link-accent">
+                      <td className="col-id" data-label="ID">
+                        <span className="tracking-code">{issue.trackingId}</span>
+                      </td>
+                      <td className="col-issue" data-label="Issue">
+                        <Link
+                          href={`/issues/${issue.trackingId}`}
+                          className="link-accent table-issue-link"
+                          title={issue.title}
+                        >
                           {issue.title}
                         </Link>
-                        <div style={{ fontSize: 12, color: "var(--ivory-muted)" }}>
+                        <div className="table-subtext" title={`${issue.category} · ${issue.reportedBy?.name || "—"}`}>
                           {issue.category} · {issue.reportedBy?.name || "—"}
                         </div>
                       </td>
-                      <td><PriorityBadge priority={issue.priority} /></td>
-                      <td>
+                      <td className="col-priority" data-label="Priority">
+                        <PriorityBadge priority={issue.priority} />
+                      </td>
+                      <td className="col-department" data-label="Department">
                         <select
+                          className="table-select"
+                          aria-label={`Assign department for ${issue.trackingId}`}
                           value={issue.assignedDepartment?._id || ""}
                           onChange={(e) => handleAssign(issue._id, e.target.value)}
-                          style={{
-                            padding: "6px 10px",
-                            borderRadius: 10,
-                            border: "1px solid var(--border-strong)",
-                            background: "var(--bg-obsidian)",
-                            fontSize: 12.5
-                          }}
                         >
                           <option value="">Unassigned</option>
                           {departments.map((d) => (
@@ -173,19 +176,14 @@ function AdminIssuesContent() {
                           ))}
                         </select>
                       </td>
-                      <td>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                      <td className="col-status" data-label="Status">
+                        <div className="table-stack-cell">
                           <StatusBadge status={issue.status} />
                           <select
+                            className="table-select table-select-sm"
+                            aria-label={`Update status for ${issue.trackingId}`}
                             value={issue.status}
                             onChange={(e) => handleStatusChange(issue._id, e.target.value)}
-                            style={{
-                              padding: "4px 8px",
-                              borderRadius: 8,
-                              border: "1px solid var(--border-strong)",
-                              background: "var(--bg-obsidian)",
-                              fontSize: 11.5
-                            }}
                           >
                             {ISSUE_STATUSES.map((s) => (
                               <option key={s} value={s}>{s}</option>
@@ -193,8 +191,10 @@ function AdminIssuesContent() {
                           </select>
                         </div>
                       </td>
-                      <td>{formatDate(issue.createdAt)}</td>
-                      <td>
+                      <td className="col-date" data-label="Filed">
+                        {formatDate(issue.createdAt)}
+                      </td>
+                      <td className="col-actions" data-label="Actions">
                         <div className="table-actions">
                           <Link href={`/issues/${issue.trackingId}`} className="btn-outline btn-sm">
                             Open

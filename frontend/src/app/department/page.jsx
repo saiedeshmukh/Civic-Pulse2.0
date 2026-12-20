@@ -98,16 +98,16 @@ function DepartmentDashboardContent() {
             <div className="row-list">
               {data.recentIssues.map((issue) => (
                 <Link key={issue._id} href={`/issues/${issue.trackingId}`} className="row-item">
-                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0, flex: 1 }}>
                     <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                       <span className="tracking-code">{issue.trackingId}</span>
-                      <strong>{issue.title}</strong>
+                      <strong style={{ overflowWrap: "break-word" }}>{issue.title}</strong>
                     </div>
                     <span style={{ fontSize: 12.5, color: "var(--ivory-muted)" }}>
                       {issue.location} · {issue.reportedBy?.name || "Citizen"} · {formatDate(issue.updatedAt)}
                     </span>
                   </div>
-                  <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                     <PriorityBadge priority={issue.priority} />
                     <StatusBadge status={issue.status} />
                   </div>

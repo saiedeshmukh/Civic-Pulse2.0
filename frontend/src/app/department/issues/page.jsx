@@ -133,21 +133,13 @@ function DepartmentIssuesContent() {
                   </p>
 
                   {transitions.length > 0 && (
-                    <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", paddingTop: 12, borderTop: "1px solid var(--border)" }}>
+                    <div className="dept-issue-controls">
                       <input
                         type="text"
+                        className="dept-issue-remark-input"
                         placeholder="Add progress or resolution remark..."
                         value={notes[issue._id] || ""}
                         onChange={(e) => setNotes((p) => ({ ...p, [issue._id]: e.target.value }))}
-                        style={{
-                          flex: 1,
-                          minWidth: 220,
-                          padding: "9px 14px",
-                          borderRadius: 999,
-                          border: "1px solid var(--border-strong)",
-                          background: "var(--bg-obsidian)",
-                          fontSize: 13.5
-                        }}
                       />
                       {transitions.map((next) => (
                         <button

@@ -46,24 +46,24 @@ export default function OrbitalLogoLoader({
         <svg viewBox="0 0 120 120" width="100%" height="100%" fill="none">
           <defs>
             <linearGradient id={cGradId} x1="20" y1="20" x2="88" y2="100" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#fff7f0" />
-              <stop offset="52%" stopColor="#f3d0c8" />
-              <stop offset="100%" stopColor="#ff4642" />
+              <stop offset="0%" stopColor="#A7391E" />
+              <stop offset="58%" stopColor="#C94B2B" />
+              <stop offset="100%" stopColor="#FF7A59" />
             </linearGradient>
 
             <linearGradient id={bldgGradId} x1="60" y1="45" x2="60" y2="85" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#f3efe6" stopOpacity="0.92" />
-              <stop offset="100%" stopColor="#f3efe6" stopOpacity="0.28" />
+              <stop offset="0%" stopColor="#1F2937" stopOpacity="0.92" />
+              <stop offset="100%" stopColor="#4B5563" stopOpacity="0.72" />
             </linearGradient>
 
             <linearGradient id={ringGradId} x1="10" y1="61" x2="110" y2="61" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#ff8978" />
-              <stop offset="50%" stopColor="#ff4642" />
-              <stop offset="100%" stopColor="#ff9b87" />
+              <stop offset="0%" stopColor="#FF7A59" />
+              <stop offset="50%" stopColor="#A7391E" />
+              <stop offset="100%" stopColor="#FF7A59" />
             </linearGradient>
 
             <filter id={glowId} x="-30%" y="-80%" width="160%" height="260%">
-              <feGaussianBlur stdDeviation="2.4" result="blur" />
+              <feGaussianBlur stdDeviation="1.4" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -75,7 +75,7 @@ export default function OrbitalLogoLoader({
           <g transform="rotate(-13 60 60)">
             <path
               d={backOrbitPath}
-              stroke="rgba(255, 90, 79, 0.24)"
+              stroke="rgba(167, 57, 30, 0.22)"
               strokeWidth="2.2"
               strokeLinecap="round"
             />
@@ -111,16 +111,16 @@ export default function OrbitalLogoLoader({
           <g>
             <path
               d="M66.5 36.5c-4.2 0-7.6 3.3-7.6 7.4 0 5.1 7.6 12.6 7.6 12.6s7.6-7.5 7.6-12.6c0-4.1-3.4-7.4-7.6-7.4Z"
-              fill="#ff4642"
+              fill="#A7391E"
             />
-            <circle cx="66.5" cy="43.8" r="2.6" fill="#12141a" />
+            <circle cx="66.5" cy="43.8" r="2.6" fill="#FFFFFF" />
           </g>
 
           {/* 5. FRONT HALF OF ORBITAL RING (passes in front of stationary C emblem) */}
           <g transform="rotate(-13 60 60)">
             <path
               d={frontOrbitPath}
-              stroke="rgba(255, 90, 79, 0.36)"
+              stroke="rgba(255, 122, 89, 0.45)"
               strokeWidth="2.6"
               strokeLinecap="round"
             />

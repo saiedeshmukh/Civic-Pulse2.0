@@ -147,7 +147,7 @@ function AdminNotificationsContent() {
             <div className="row-list">
               {myNotifs.map((n) => (
                 <div key={n._id} className={`row-item ${!n.read ? "unread" : ""}`}>
-                  <div>
+                  <div style={{ minWidth: 0, flex: 1, overflowWrap: "break-word" }}>
                     <strong>{n.title}</strong>
                     <p style={{ fontSize: 13, color: "var(--ivory-soft)", marginTop: 3 }}>
                       {n.message}

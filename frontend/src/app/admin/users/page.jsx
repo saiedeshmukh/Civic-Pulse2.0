@@ -167,60 +167,67 @@ function AdminUsersContent() {
         <div className="card"><SkeletonList rows={5} /></div>
       ) : (
         <>
-          <div className="card">
+          <div className="card table-card">
             <div className="table-wrap">
-              <table className="data-table">
+              <table className="data-table responsive-table admin-users-table">
                 <thead>
                   <tr>
-                    <th>User</th>
-                    <th>Role</th>
-                    <th>Department</th>
-                    <th>Status</th>
-                    <th>Joined</th>
-                    <th>Actions</th>
+                    <th className="col-user">User</th>
+                    <th className="col-role">Role</th>
+                    <th className="col-department">Department</th>
+                    <th className="col-status">Status</th>
+                    <th className="col-date">Joined</th>
+                    <th className="col-actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {users.map((u) => (
                     <tr key={u._id}>
-                      <td>
-                        <strong style={{ color: "var(--ivory)" }}>{u.name}</strong>
-                        <div style={{ fontSize: 12, color: "var(--ivory-muted)" }}>{u.email}</div>
+                      <td className="col-user" data-label="User">
+                        <strong className="table-primary-text" title={u.name}>{u.name}</strong>
+                        <div className="table-subtext" title={u.email}>{u.email}</div>
                       </td>
-                      <td>
-                        <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                      <td className="col-role" data-label="Role">
+                        <div className="table-stack-cell">
                           <RoleBadge role={u.role} />
                           <select
+                            className="table-select table-select-sm"
+                            aria-label={`Change role for ${u.email}`}
                             value={u.role}
                             onChange={(e) => handleUpdate(u._id, { role: e.target.value })}
-                            style={{ padding: "4px 6px", borderRadius: 8, border: "1px solid var(--border-strong)", background: "var(--bg-obsidian)", fontSize: 11.5 }}
                           >
                             {USER_ROLES.map((r) => (<option key={r} value={r}>{r}</option>))}
                           </select>
                         </div>
                       </td>
-                      <td>
+                      <td className="col-department" data-label="Department">
                         {u.role === "department" ? (
                           <select
+                            className="table-select"
+                            aria-label={`Assign department for ${u.email}`}
                             value={u.department?._id || ""}
                             onChange={(e) => handleUpdate(u._id, { department: e.target.value || null })}
-                            style={{ padding: "6px 8px", borderRadius: 8, border: "1px solid var(--border-strong)", background: "var(--bg-obsidian)", fontSize: 12 }}
                           >
                             <option value="">None</option>
                             {departments.map((d) => (<option key={d._id} value={d._id}>{d.name}</option>))}
                           </select>
                         ) : (
-                          <span style={{ color: "var(--ivory-muted)" }}>—</span>
+                          <span className="table-muted">—</span>
                         )}
                       </td>
-                      <td>
+                      <td className="col-status" data-label="Status">
                         <button type="button" className="btn-outline btn-sm" onClick={() => handleUpdate(u._id, { isActive: !u.isActive })}>
                           {u.isActive ? "Active" : "Inactive"}
                         </button>
                       </td>
-                      <td>{formatDate(u.createdAt)}</td>
-                      <td>
-                        <button type="button" className="btn-danger btn-sm" onClick={() => setDeleteTarget(u)}>
+                      <td className="col-date" data-label="Joined">{formatDate(u.createdAt)}</td>
+                      <td className="col-actions" data-label="Actions">
+                        <button
+                          type="button"
+                          className="btn-danger btn-sm"
+                          onClick={() => setDeleteTarget(u)}
+                          aria-label={`Delete ${u.email}`}
+                        >
                           <Trash2 size={13} />
                         </button>
                       </td>
