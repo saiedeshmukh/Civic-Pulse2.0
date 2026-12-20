@@ -6,7 +6,19 @@ dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 const env = {
   PORT: Number(process.env.PORT) || 5000,
   NODE_ENV: process.env.NODE_ENV || "development",
-  MONGO_URI: process.env.MONGO_URI || "mongodb://127.0.0.1:27017/civicpulse",
+  MONGO_URI: (
+    process.env.MONGO_URI ||
+    process.env.MONGODB_URI ||
+    "mongodb://127.0.0.1:27017/civicpulse"
+  ).trim(),
+  MONGO_SERVER_SELECTION_TIMEOUT_MS: Math.max(
+    3000,
+    Number(process.env.MONGO_SERVER_SELECTION_TIMEOUT_MS) || 10000
+  ),
+  MONGO_IP_FAMILY:
+    process.env.MONGO_IP_FAMILY !== undefined && process.env.MONGO_IP_FAMILY !== ""
+      ? Number(process.env.MONGO_IP_FAMILY)
+      : 4,
   ALLOW_MEMORY_DB_FALLBACK: process.env.ALLOW_MEMORY_DB_FALLBACK === "true",
   JWT_SECRET: process.env.JWT_SECRET || "civicpulse_dev_secret_change_me",
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "7d",
