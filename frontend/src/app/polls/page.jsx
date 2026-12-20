@@ -138,11 +138,11 @@ export default function PollsPage() {
                         className="poll-option-fill"
                         style={{ width: `${opt.percentage}%` }}
                       />
-                      <span>
+                      <span style={{ minWidth: 0, overflowWrap: "break-word" }}>
                         {opt.text}
                         {selected ? " (Your vote)" : ""}
                       </span>
-                      <span style={{ fontVariantNumeric: "tabular-nums", color: "var(--ivory-soft)" }}>
+                      <span style={{ fontVariantNumeric: "tabular-nums", color: "var(--ivory-soft)", whiteSpace: "nowrap", flexShrink: 0 }}>
                         {opt.voteCount} ({opt.percentage}%)
                       </span>
                     </button>

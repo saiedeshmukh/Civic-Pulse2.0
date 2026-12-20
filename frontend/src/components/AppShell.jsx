@@ -255,6 +255,7 @@ export default function AppShell({ children }) {
                 className="icon-btn-sm mobile-only"
                 onClick={() => setMobileOpen((p) => !p)}
                 aria-label="Toggle navigation menu"
+                aria-expanded={mobileOpen}
               >
                 {mobileOpen ? <X size={18} /> : <Menu size={18} />}
               </button>
@@ -263,15 +264,15 @@ export default function AppShell({ children }) {
 
           {mobileOpen && (
             <div className="pub-mobile-menu">
-              <Link href="/" className="pub-mobile-link">Home</Link>
-              <Link href="/issues" className="pub-mobile-link">Public Issues</Link>
-              <Link href="/polls" className="pub-mobile-link">Community Polls</Link>
+              <Link href="/" className={`pub-mobile-link ${pathname === "/" ? "active" : ""}`}>Home</Link>
+              <Link href="/issues" className={`pub-mobile-link ${pathname.startsWith("/issues") ? "active" : ""}`}>Public Issues</Link>
+              <Link href="/polls" className={`pub-mobile-link ${pathname.startsWith("/polls") ? "active" : ""}`}>Community Polls</Link>
               {isAuthenticated ? (
                 <Link href={getDashboardPathForRole(user.role)} className="btn-primary btn-block">
                   Open Dashboard
                 </Link>
               ) : (
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 6 }}>
+                <div className="pub-mobile-auth">
                   <Link href="/login" className="btn-outline btn-block">Sign In</Link>
                   <Link href="/register" className="btn-primary btn-block">Register</Link>
                 </div>

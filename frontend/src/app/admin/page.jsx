@@ -115,39 +115,57 @@ function AdminDashboardContent() {
         </div>
       </div>
 
-      <div className="card">
-        <div className="card-header">
+      <div className="card recent-submissions-card">
+        <div className="card-header recent-submissions-header">
           <h2 className="card-title">Recent submissions</h2>
-          <Link href="/admin/issues" className="link-accent">Manage all</Link>
+          <Link href="/admin/issues" className="link-accent recent-submissions-manage">Manage all</Link>
         </div>
         {loading ? (
           <SkeletonList rows={4} />
         ) : (
-          <div className="table-wrap">
-            <table className="data-table">
+          <div className="table-wrap recent-submissions-wrap">
+            <table className="data-table recent-submissions-table">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Issue</th>
-                  <th>Reporter</th>
-                  <th>Department</th>
-                  <th>Status</th>
-                  <th>Date</th>
+                  <th className="rs-col-id">ID</th>
+                  <th className="rs-col-issue">Issue</th>
+                  <th className="rs-col-reporter">Reporter</th>
+                  <th className="rs-col-department">Department</th>
+                  <th className="rs-col-status">Status</th>
+                  <th className="rs-col-date">Date</th>
                 </tr>
               </thead>
               <tbody>
                 {(data?.recentIssues || []).map((issue) => (
                   <tr key={issue._id}>
-                    <td><span className="tracking-code">{issue.trackingId}</span></td>
-                    <td>
-                      <Link href={`/issues/${issue.trackingId}`} className="link-accent">
+                    <td className="rs-col-id" data-label="ID">
+                      <span className="tracking-code">{issue.trackingId}</span>
+                    </td>
+                    <td className="rs-col-issue" data-label="Issue">
+                      <Link
+                        href={`/issues/${issue.trackingId}`}
+                        className="link-accent rs-issue-link"
+                        title={issue.title}
+                      >
                         {issue.title}
                       </Link>
                     </td>
-                    <td>{issue.reportedBy?.name || "—"}</td>
-                    <td>{issue.assignedDepartment?.name || "Unassigned"}</td>
-                    <td><StatusBadge status={issue.status} /></td>
-                    <td>{formatDate(issue.createdAt)}</td>
+                    <td className="rs-col-reporter" data-label="Reporter" title={issue.reportedBy?.name || "—"}>
+                      {issue.reportedBy?.name || "—"}
+                    </td>
+                    <td
+                      className="rs-col-department"
+                      data-label="Department"
+                      title={issue.assignedDepartment?.name || "Unassigned"}
+                    >
+                      {issue.assignedDepartment?.name || "Unassigned"}
+                    </td>
+                    <td className="rs-col-status" data-label="Status">
+                      <StatusBadge status={issue.status} />
+                    </td>
+                    <td className="rs-col-date" data-label="Date">
+                      {formatDate(issue.createdAt)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

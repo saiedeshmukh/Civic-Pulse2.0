@@ -131,10 +131,10 @@ export default function LandingPage() {
                   href={`/issues/${issue.trackingId}`}
                   className="row-item"
                 >
-                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0, flex: 1 }}>
                     <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                       <span className="tracking-code">{issue.trackingId}</span>
-                      <strong>{issue.title}</strong>
+                      <strong style={{ overflowWrap: "break-word" }}>{issue.title}</strong>
                     </div>
                     <span
                       style={{

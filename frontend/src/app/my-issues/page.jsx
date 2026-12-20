@@ -109,36 +109,48 @@ function MyIssuesContent() {
         />
       ) : (
         <>
-          <div className="card">
+          <div className="card table-card">
             <div className="table-wrap">
-              <table className="data-table">
+              <table className="data-table responsive-table my-issues-table">
                 <thead>
                   <tr>
-                    <th>Tracking ID</th>
-                    <th>Issue</th>
-                    <th>Category</th>
-                    <th>Department</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                    <th>Filed</th>
-                    <th>Actions</th>
+                    <th className="col-id">Tracking ID</th>
+                    <th className="col-issue">Issue</th>
+                    <th className="col-category">Category</th>
+                    <th className="col-department">Department</th>
+                    <th className="col-priority">Priority</th>
+                    <th className="col-status">Status</th>
+                    <th className="col-date">Filed</th>
+                    <th className="col-actions">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {issues.map((issue) => (
                     <tr key={issue._id}>
-                      <td><span className="tracking-code">{issue.trackingId}</span></td>
-                      <td>
-                        <Link href={`/issues/${issue.trackingId}`} className="link-accent">
+                      <td className="col-id" data-label="Tracking ID">
+                        <span className="tracking-code">{issue.trackingId}</span>
+                      </td>
+                      <td className="col-issue" data-label="Issue">
+                        <Link
+                          href={`/issues/${issue.trackingId}`}
+                          className="link-accent table-issue-link"
+                          title={issue.title}
+                        >
                           {issue.title}
                         </Link>
                       </td>
-                      <td>{issue.category}</td>
-                      <td>{issue.assignedDepartment?.name || "Unassigned"}</td>
-                      <td><PriorityBadge priority={issue.priority} /></td>
-                      <td><StatusBadge status={issue.status} /></td>
-                      <td>{formatDate(issue.createdAt)}</td>
-                      <td>
+                      <td className="col-category" data-label="Category">{issue.category}</td>
+                      <td className="col-department" data-label="Department" title={issue.assignedDepartment?.name || "Unassigned"}>
+                        {issue.assignedDepartment?.name || "Unassigned"}
+                      </td>
+                      <td className="col-priority" data-label="Priority">
+                        <PriorityBadge priority={issue.priority} />
+                      </td>
+                      <td className="col-status" data-label="Status">
+                        <StatusBadge status={issue.status} />
+                      </td>
+                      <td className="col-date" data-label="Filed">{formatDate(issue.createdAt)}</td>
+                      <td className="col-actions" data-label="Actions">
                         <div className="table-actions">
                           <Link href={`/issues/${issue.trackingId}`} className="btn-outline btn-sm">
                             Track

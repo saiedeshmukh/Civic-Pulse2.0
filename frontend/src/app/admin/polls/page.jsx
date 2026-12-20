@@ -130,9 +130,9 @@ function AdminPollsContent() {
                   <div className="form-stack" style={{ gap: 10 }}>
                     {poll.options.map((opt, idx) => (
                       <div key={idx} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
-                          <span style={{ color: "var(--ivory-soft)" }}>{opt.text}</span>
-                          <strong>{opt.voteCount} ({opt.percentage}%)</strong>
+                        <div style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13 }}>
+                          <span style={{ color: "var(--ivory-soft)", minWidth: 0, overflowWrap: "break-word" }}>{opt.text}</span>
+                          <strong style={{ whiteSpace: "nowrap", flexShrink: 0, fontVariantNumeric: "tabular-nums" }}>{opt.voteCount} ({opt.percentage}%)</strong>
                         </div>
                         <div className="bar-track">
                           <div className="bar-fill animated-fill" style={{ width: `${opt.percentage}%` }} />

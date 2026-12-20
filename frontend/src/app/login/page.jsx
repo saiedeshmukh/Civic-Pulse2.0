@@ -82,7 +82,7 @@ export default function LoginPage() {
         </form>
 
         <div className="demo-creds">
-          <strong style={{ color: "var(--ink)" }}>Seeded test accounts (Password@123)</strong>
+          <strong style={{ color: "var(--ivory)" }}>Seeded test accounts (Password@123)</strong>
           <button type="button" className="demo-cred-btn" onClick={() => fillDemo("admin@civicpulse.gov")}>
             <span>Admin</span>
             <span>admin@civicpulse.gov</span>
@@ -97,7 +97,7 @@ export default function LoginPage() {
           </button>
         </div>
 
-        <p style={{ fontSize: 13.5, color: "var(--ink-secondary)", textAlign: "center" }}>
+        <p style={{ fontSize: 13.5, color: "var(--ivory-soft)", textAlign: "center" }}>
           New to CivicPulse?{" "}
           <Link href="/register" className="link-accent">
             Create a citizen account

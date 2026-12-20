@@ -110,13 +110,13 @@ function NotificationsContent() {
           <div className="row-list">
             {items.map((n) => (
               <div key={n._id} className={`row-item ${!n.read ? "unread" : ""}`}>
-                <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <strong>{n.title}</strong>
                     {!n.read && <span className="badge badge-status-in-progress">New</span>}
                   </div>
-                  <p style={{ fontSize: 13.5, color: "var(--ink-secondary)" }}>{n.message}</p>
-                  <div style={{ display: "flex", gap: 12, fontSize: 12, color: "var(--ink-muted)" }}>
+                  <p style={{ fontSize: 13.5, color: "var(--ivory-soft)" }}>{n.message}</p>
+                  <div style={{ display: "flex", gap: 12, fontSize: 12, color: "var(--ivory-muted)", flexWrap: "wrap" }}>
                     <span>{formatDateTime(n.createdAt)}</span>
                     {n.issue?.trackingId && (
                       <Link href={`/issues/${n.issue.trackingId}`} className="link-accent" style={{ fontSize: 12 }}>
