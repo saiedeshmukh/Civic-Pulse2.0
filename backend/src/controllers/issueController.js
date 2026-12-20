@@ -8,6 +8,7 @@ const {
 } = require("../constants/issueWorkflow");
 const {
   populateIssueQuery,
+  populateIssueListQuery,
   validateStatusTransition,
   createIssueRecord
 } = require("../services/issueService");
@@ -77,7 +78,7 @@ const getIssues = asyncHandler(async (req, res) => {
   const skip = (pageNum - 1) * limitNum;
 
   const [issues, total] = await Promise.all([
-    populateIssueQuery(Issue.find(query)).sort(sortObj).skip(skip).limit(limitNum),
+    populateIssueListQuery(Issue.find(query)).sort(sortObj).skip(skip).limit(limitNum),
     Issue.countDocuments(query)
   ]);
 
@@ -109,7 +110,7 @@ const getMyIssues = asyncHandler(async (req, res) => {
   const skip = (pageNum - 1) * limitNum;
 
   const [issues, total] = await Promise.all([
-    populateIssueQuery(Issue.find(query))
+    populateIssueListQuery(Issue.find(query))
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limitNum),
@@ -152,7 +153,7 @@ const getAssignedIssues = asyncHandler(async (req, res) => {
   const skip = (pageNum - 1) * limitNum;
 
   const [issues, total] = await Promise.all([
-    populateIssueQuery(Issue.find(query))
+    populateIssueListQuery(Issue.find(query))
       .sort({ updatedAt: -1 })
       .skip(skip)
       .limit(limitNum),

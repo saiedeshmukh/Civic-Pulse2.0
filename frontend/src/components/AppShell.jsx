@@ -1,100 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  LayoutDashboard,
-  FilePlus2,
-  ClipboardList,
-  Globe,
-  Vote,
-  Bell,
-  User,
-  Building2,
-  Users,
-  ShieldCheck,
-  Menu,
-  X,
-  CheckCheck,
-  Send,
-  Sun,
-  Moon
-} from "lucide-react";
+import { FilePlus2, Menu, Moon, Sun, X } from "lucide-react";
 import Logo from "./Logo";
 import OrbitalLogoLoader from "./OrbitalLogoLoader";
 import SarthiAssistant from "./SarthiAssistant";
-import PortalSidebar from "./PortalSidebar";
+import NotificationMenu from "./shell/NotificationMenu";
+import { getNavItemsForRole } from "./shell/navConfig";
 import { useAuth } from "@/context/AuthContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useToast } from "@/context/ToastContext";
 import { api, subscribeApiActivity } from "@/lib/api";
-import { formatDateTime, getDashboardPathForRole } from "@/lib/constants";
+import { getDashboardPathForRole } from "@/lib/constants";
 
-function getNavItemsForRole(role) {
-  if (role === "admin") {
-    return [
-      { type: "link", href: "/admin", label: "Overview", icon: ShieldCheck, exact: true },
-      {
-        type: "group",
-        id: "admin-operations",
-        label: "Operations",
-        icon: ClipboardList,
-        children: [
-          { href: "/admin/issues", label: "Issues", icon: ClipboardList },
-          { href: "/admin/departments", label: "Departments", icon: Building2 },
-          { href: "/admin/users", label: "Users", icon: Users }
-        ]
-      },
-      {
-        type: "group",
-        id: "admin-engagement",
-        label: "Engagement",
-        icon: Vote,
-        children: [
-          { href: "/admin/polls", label: "Polls", icon: Vote },
-          { href: "/admin/notifications", label: "Broadcasts", icon: Send }
-        ]
-      },
-      { type: "link", href: "/issues", label: "Public Board", icon: Globe }
-    ];
-  }
-  if (role === "department") {
-    return [
-      { type: "link", href: "/department", label: "Overview", icon: LayoutDashboard, exact: true },
-      {
-        type: "group",
-        id: "dept-issues",
-        label: "Issues",
-        icon: ClipboardList,
-        children: [
-          { href: "/department/issues", label: "Assigned Issues", icon: ClipboardList },
-          { href: "/issues", label: "Public Board", icon: Globe }
-        ]
-      },
-      { type: "link", href: "/polls", label: "Polls", icon: Vote },
-      { type: "link", href: "/notifications", label: "Notifications", icon: Bell, showUnread: true },
-      { type: "link", href: "/profile", label: "Profile", icon: User }
-    ];
-  }
-  return [
-    { type: "link", href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-    {
-      type: "group",
-      id: "citizen-issues",
-      label: "Issues",
-      icon: ClipboardList,
-      children: [
-        { href: "/report", label: "Report Issue", icon: FilePlus2 },
-        { href: "/my-issues", label: "My Complaints", icon: ClipboardList },
-        { href: "/issues", label: "Community", icon: Globe }
-      ]
-    },
-    { type: "link", href: "/polls", label: "Polls", icon: Vote },
-    { type: "link", href: "/notifications", label: "Notifications", icon: Bell, showUnread: true },
-    { type: "link", href: "/profile", label: "Profile", icon: User }
-  ];
-}
+const PortalSidebar = dynamic(() => import("./PortalSidebar"), { ssr: false });
 
 export default function AppShell({ children }) {
   const pathname = usePathname();
@@ -105,28 +27,29 @@ export default function AppShell({ children }) {
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifications, setNotifications] = useState([]);
   const [notifLoading, setNotifLoading] = useState(false);
   const [apiBusy, setApiBusy] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
   const [bootDone, setBootDone] = useState(false);
-  const notifRef = useRef(null);
   const prevPathRef = useRef(pathname);
 
   const isAuthPage = pathname === "/login" || pathname === "/register";
   const isLanding = pathname === "/";
+  const isPublicBrowsePage =
+    isLanding ||
+    isAuthPage ||
+    pathname.startsWith("/issues") ||
+    pathname.startsWith("/polls");
   const useDashboardShell = isAuthenticated && !isAuthPage && !isLanding;
 
-  // 1. Track global API request activity for non-shifting background indicator
   useEffect(() => {
     return subscribeApiActivity((count) => {
       setApiBusy(count > 0);
     });
   }, []);
 
-  // 2. Initial application splash screen completes once auth hydrates
   useEffect(() => {
     if (!authLoading) {
       const t = setTimeout(() => setBootDone(true), 220);
@@ -134,7 +57,6 @@ export default function AppShell({ children }) {
     }
   }, [authLoading]);
 
-  // 3. Subtle route transition indicator (stops automatically)
   useEffect(() => {
     if (prevPathRef.current !== pathname) {
       prevPathRef.current = pathname;
@@ -146,7 +68,6 @@ export default function AppShell({ children }) {
 
   useEffect(() => {
     setMobileOpen(false);
-    setNotifOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -190,25 +111,7 @@ export default function AppShell({ children }) {
     fetchNotifications();
   }, [fetchNotifications, pathname]);
 
-  useEffect(() => {
-    if (!notifOpen) return;
-    const onOutside = (e) => {
-      if (notifRef.current && !notifRef.current.contains(e.target)) {
-        setNotifOpen(false);
-      }
-    };
-    const onKey = (e) => {
-      if (e.key === "Escape") setNotifOpen(false);
-    };
-    document.addEventListener("mousedown", onOutside);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onOutside);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [notifOpen]);
-
-  const handleMarkAllRead = async () => {
+  const handleMarkAllRead = useCallback(async () => {
     try {
       await api.patch("/notifications/read-all");
       setUnreadCount(0);
@@ -217,9 +120,9 @@ export default function AppShell({ children }) {
     } catch (err) {
       toast.error(err.message);
     }
-  };
+  }, [toast]);
 
-  const handleMarkOneRead = async (id) => {
+  const handleMarkOneRead = useCallback(async (id) => {
     try {
       await api.patch(`/notifications/${id}/read`);
       setNotifications((prev) =>
@@ -229,16 +132,17 @@ export default function AppShell({ children }) {
     } catch (err) {
       toast.error(err.message);
     }
-  };
+  }, [toast]);
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     logout();
     toast.info("You have been signed out.");
     router.push("/login");
-  };
+  }, [logout, router, toast]);
 
-  // Initial application loading screen (only until auth hydration completes)
-  if (!bootDone) {
+  // Only block behind splash screen for protected portal routes awaiting auth hydration;
+  // public/landing/auth routes render immediately for fast FCP/LCP without layout shift.
+  if (!bootDone && !isPublicBrowsePage) {
     return (
       <div className="app-splash" role="status" aria-live="polite" aria-label="Loading CivicPulse">
         <OrbitalLogoLoader size="xl" speed={1.7} active showText />
@@ -336,7 +240,9 @@ export default function AppShell({ children }) {
           )}
         </header>
 
-        <main className="pub-main page-enter">{children}</main>
+        <main className={isLanding && !transitioning ? "pub-main" : "pub-main page-enter"}>
+          {children}
+        </main>
 
         <footer className="app-footer">
           <div className="footer-inner">
@@ -407,81 +313,16 @@ export default function AppShell({ children }) {
               <Moon size={17} className="theme-icon-moon" aria-hidden="true" />
               <Sun size={17} className="theme-icon-sun" aria-hidden="true" />
             </button>
-            {/* Animated Notification Panel */}
-            <div className="notif-wrapper" ref={notifRef}>
-              <button
-                type="button"
-                className="icon-btn-sm notif-trigger"
-                onClick={() => {
-                  const next = !notifOpen;
-                  setNotifOpen(next);
-                  if (next) fetchNotifications();
-                }}
-                aria-label="Notifications"
-              >
-                <Bell size={17} />
-                {unreadCount > 0 && <span className="notif-dot">{unreadCount > 9 ? "9+" : unreadCount}</span>}
-              </button>
 
-              {notifOpen && (
-                <div className="notif-panel" role="dialog" aria-label="Recent notifications">
-                  <div className="notif-panel-head">
-                    <strong>Notifications</strong>
-                    {unreadCount > 0 && (
-                      <button
-                        type="button"
-                        className="notif-mark-all"
-                        onClick={handleMarkAllRead}
-                      >
-                        <CheckCheck size={13} /> Mark all read
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="notif-panel-list">
-                    {notifLoading ? (
-                      <div className="notif-empty">
-                        <OrbitalLogoLoader size="sm" speed={1.4} active />
-                      </div>
-                    ) : notifications.length === 0 ? (
-                      <p className="notif-empty">No notifications yet.</p>
-                    ) : (
-                      notifications.map((n) => (
-                        <div
-                          key={n._id}
-                          className={`notif-entry ${!n.read ? "is-unread" : ""}`}
-                          onClick={() => {
-                            if (!n.read) handleMarkOneRead(n._id);
-                            if (n.issue?.trackingId) {
-                              setNotifOpen(false);
-                              router.push(`/issues/${n.issue.trackingId}`);
-                            } else if (n.poll) {
-                              setNotifOpen(false);
-                              router.push("/polls");
-                            }
-                          }}
-                        >
-                          <div className="notif-entry-top">
-                            <strong>{n.title}</strong>
-                            {!n.read && <span className="unread-pip" />}
-                          </div>
-                          <p>{n.message}</p>
-                          <span className="notif-time">{formatDateTime(n.createdAt)}</span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-
-                  <Link
-                    href="/notifications"
-                    className="notif-panel-foot"
-                    onClick={() => setNotifOpen(false)}
-                  >
-                    View all notifications
-                  </Link>
-                </div>
-              )}
-            </div>
+            <NotificationMenu
+              notifications={notifications}
+              unreadCount={unreadCount}
+              loading={notifLoading}
+              onFetch={fetchNotifications}
+              onMarkAllRead={handleMarkAllRead}
+              onMarkOneRead={handleMarkOneRead}
+              onNavigate={(href) => router.push(href)}
+            />
 
             {user.role === "citizen" && (
               <Link href="/report" className="btn-primary btn-sm">

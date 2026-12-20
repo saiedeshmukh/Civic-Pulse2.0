@@ -1,4 +1,4 @@
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -19,6 +19,14 @@ const inter = Inter({
   display: "swap"
 });
 
+const notoDevanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-devanagari",
+  display: "swap",
+  preload: false
+});
+
 export const metadata = {
   title: "CivicPulse — Civic Issue Reporting & Management",
   description:
@@ -34,7 +42,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${inter.variable}`}
+      className={`${plusJakartaSans.variable} ${inter.variable} ${notoDevanagari.variable}`}
       suppressHydrationWarning
     >
       <head>

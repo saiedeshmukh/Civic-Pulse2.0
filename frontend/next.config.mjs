@@ -10,6 +10,10 @@ const nextConfig = {
   images: {
     unoptimized: true
   },
+  experimental: {
+    inlineCss: true,
+    optimizePackageImports: ["lucide-react", "framer-motion"]
+  },
   turbopack: {
     root: __dirname
   }

@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Issue = require("../models/Issue");
 const User = require("../models/User");
 const Department = require("../models/Department");
@@ -8,23 +9,27 @@ const { asyncHandler } = require("../middleware/errorHandler");
 // GET /api/dashboard/public — Real DB metrics for landing page
 const getPublicSummary = asyncHandler(async (req, res) => {
   const [
-    totalIssues,
-    resolvedIssues,
+    issueStats,
     activeDepartments,
     activePolls,
     citizenCount,
-    categoryBreakdown,
     recentIssues
   ] = await Promise.all([
-    Issue.countDocuments(),
-    Issue.countDocuments({ status: "Resolved" }),
+    Issue.aggregate([
+      {
+        $facet: {
+          total: [{ $count: "count" }],
+          resolved: [{ $match: { status: "Resolved" } }, { $count: "count" }],
+          categories: [
+            { $group: { _id: "$category", count: { $sum: 1 } } },
+            { $sort: { count: -1 } }
+          ]
+        }
+      }
+    ]),
     Department.countDocuments({ isActive: true }),
     Poll.countDocuments({ status: "active" }),
     User.countDocuments({ role: "citizen" }),
-    Issue.aggregate([
-      { $group: { _id: "$category", count: { $sum: 1 } } },
-      { $sort: { count: -1 } }
-    ]),
     Issue.find()
       .select("trackingId title category location status upvotes createdAt")
       .populate("assignedDepartment", "name code")
@@ -33,9 +38,14 @@ const getPublicSummary = asyncHandler(async (req, res) => {
       .lean()
   ]);
 
+  const facet = issueStats[0] || {};
+  const totalIssues = facet.total?.[0]?.count || 0;
+  const resolvedIssues = facet.resolved?.[0]?.count || 0;
+  const categoryBreakdown = facet.categories || [];
   const resolutionRate =
     totalIssues > 0 ? Math.round((resolvedIssues / totalIssues) * 100) : 0;
 
+  res.set("Cache-Control", "public, max-age=10, stale-while-revalidate=20");
   res.status(200).json({
     success: true,
     data: {
@@ -59,25 +69,30 @@ const getPublicSummary = asyncHandler(async (req, res) => {
 const getCitizenDashboard = asyncHandler(async (req, res) => {
   const userId = req.user._id;
   const [
-    myTotal,
-    myResolved,
-    myInProgress,
-    myPending,
+    myIssueStats,
     unreadNotifications,
     activePolls,
     recentMyIssues,
     communityTotal
   ] = await Promise.all([
-    Issue.countDocuments({ reportedBy: userId }),
-    Issue.countDocuments({ reportedBy: userId, status: "Resolved" }),
-    Issue.countDocuments({
-      reportedBy: userId,
-      status: { $in: ["Assigned", "In Progress", "Under Review"] }
-    }),
-    Issue.countDocuments({ reportedBy: userId, status: "Pending" }),
+    Issue.aggregate([
+      { $match: { reportedBy: userId } },
+      {
+        $facet: {
+          total: [{ $count: "count" }],
+          resolved: [{ $match: { status: "Resolved" } }, { $count: "count" }],
+          inProgress: [
+            { $match: { status: { $in: ["Assigned", "In Progress", "Under Review"] } } },
+            { $count: "count" }
+          ],
+          pending: [{ $match: { status: "Pending" } }, { $count: "count" }]
+        }
+      }
+    ]),
     Notification.countDocuments({ user: userId, read: false }),
     Poll.countDocuments({ status: "active" }),
     Issue.find({ reportedBy: userId })
+      .select("-statusHistory")
       .populate("assignedDepartment", "name code")
       .sort({ createdAt: -1 })
       .limit(5)
@@ -85,14 +100,15 @@ const getCitizenDashboard = asyncHandler(async (req, res) => {
     Issue.countDocuments()
   ]);
 
+  const facet = myIssueStats[0] || {};
   res.status(200).json({
     success: true,
     data: {
       stats: {
-        myTotal,
-        myResolved,
-        myInProgress,
-        myPending,
+        myTotal: facet.total?.[0]?.count || 0,
+        myResolved: facet.resolved?.[0]?.count || 0,
+        myInProgress: facet.inProgress?.[0]?.count || 0,
+        myPending: facet.pending?.[0]?.count || 0,
         unreadNotifications,
         activePolls,
         communityTotal
@@ -105,40 +121,37 @@ const getCitizenDashboard = asyncHandler(async (req, res) => {
 // GET /api/dashboard/admin
 const getAdminDashboard = asyncHandler(async (req, res) => {
   const [
-    totalIssues,
-    resolvedIssues,
-    pendingIssues,
-    inProgressIssues,
-    totalUsers,
-    citizenCount,
-    departmentUserCount,
+    issueAgg,
+    userAgg,
     departmentCount,
     activePolls,
-    statusBreakdown,
-    categoryBreakdown,
-    priorityBreakdown,
     recentIssues
   ] = await Promise.all([
-    Issue.countDocuments(),
-    Issue.countDocuments({ status: "Resolved" }),
-    Issue.countDocuments({ status: "Pending" }),
-    Issue.countDocuments({ status: { $in: ["Under Review", "Assigned", "In Progress"] } }),
-    User.countDocuments(),
-    User.countDocuments({ role: "citizen" }),
-    User.countDocuments({ role: "department" }),
+    Issue.aggregate([
+      {
+        $facet: {
+          total: [{ $count: "count" }],
+          statusBreakdown: [{ $group: { _id: "$status", count: { $sum: 1 } } }],
+          categoryBreakdown: [
+            { $group: { _id: "$category", count: { $sum: 1 } } },
+            { $sort: { count: -1 } }
+          ],
+          priorityBreakdown: [{ $group: { _id: "$priority", count: { $sum: 1 } } }]
+        }
+      }
+    ]),
+    User.aggregate([
+      {
+        $facet: {
+          total: [{ $count: "count" }],
+          byRole: [{ $group: { _id: "$role", count: { $sum: 1 } } }]
+        }
+      }
+    ]),
     Department.countDocuments(),
     Poll.countDocuments({ status: "active" }),
-    Issue.aggregate([
-      { $group: { _id: "$status", count: { $sum: 1 } } }
-    ]),
-    Issue.aggregate([
-      { $group: { _id: "$category", count: { $sum: 1 } } },
-      { $sort: { count: -1 } }
-    ]),
-    Issue.aggregate([
-      { $group: { _id: "$priority", count: { $sum: 1 } } }
-    ]),
     Issue.find()
+      .select("-statusHistory")
       .populate("reportedBy", "name email")
       .populate("assignedDepartment", "name code")
       .sort({ createdAt: -1 })
@@ -146,6 +159,22 @@ const getAdminDashboard = asyncHandler(async (req, res) => {
       .lean()
   ]);
 
+  const iFacet = issueAgg[0] || {};
+  const statusBreakdown = iFacet.statusBreakdown || [];
+  const categoryBreakdown = iFacet.categoryBreakdown || [];
+  const priorityBreakdown = iFacet.priorityBreakdown || [];
+  const statusMap = Object.fromEntries(statusBreakdown.map((s) => [s._id, s.count]));
+  const totalIssues = iFacet.total?.[0]?.count || 0;
+  const resolvedIssues = statusMap["Resolved"] || 0;
+  const pendingIssues = statusMap["Pending"] || 0;
+  const inProgressIssues =
+    (statusMap["Under Review"] || 0) +
+    (statusMap["Assigned"] || 0) +
+    (statusMap["In Progress"] || 0);
+
+  const uFacet = userAgg[0] || {};
+  const roleMap = Object.fromEntries((uFacet.byRole || []).map((r) => [r._id, r.count]));
+  const totalUsers = uFacet.total?.[0]?.count || 0;
   const resolutionRate =
     totalIssues > 0 ? Math.round((resolvedIssues / totalIssues) * 100) : 0;
 
@@ -159,8 +188,8 @@ const getAdminDashboard = asyncHandler(async (req, res) => {
         inProgressIssues,
         resolutionRate,
         totalUsers,
-        citizenCount,
-        departmentUserCount,
+        citizenCount: roleMap["citizen"] || 0,
+        departmentUserCount: roleMap["department"] || 0,
         departmentCount,
         activePolls
       },
@@ -186,14 +215,24 @@ const getDepartmentDashboard = asyncHandler(async (req, res) => {
     });
   }
 
-  const [total, assigned, inProgress, resolved, unreadNotifications, recentIssues, department] =
+  const deptObjectId = mongoose.Types.ObjectId.isValid(deptId)
+    ? new mongoose.Types.ObjectId(deptId)
+    : deptId;
+
+  const [deptAgg, unreadNotifications, recentIssues, department] =
     await Promise.all([
-      Issue.countDocuments({ assignedDepartment: deptId }),
-      Issue.countDocuments({ assignedDepartment: deptId, status: "Assigned" }),
-      Issue.countDocuments({ assignedDepartment: deptId, status: "In Progress" }),
-      Issue.countDocuments({ assignedDepartment: deptId, status: "Resolved" }),
+      Issue.aggregate([
+        { $match: { assignedDepartment: deptObjectId } },
+        {
+          $facet: {
+            total: [{ $count: "count" }],
+            byStatus: [{ $group: { _id: "$status", count: { $sum: 1 } } }]
+          }
+        }
+      ]),
       Notification.countDocuments({ user: req.user._id, read: false }),
       Issue.find({ assignedDepartment: deptId })
+        .select("-statusHistory")
         .populate("reportedBy", "name email ward")
         .populate("assignedDepartment", "name code")
         .sort({ updatedAt: -1 })
@@ -202,11 +241,21 @@ const getDepartmentDashboard = asyncHandler(async (req, res) => {
       Department.findById(deptId).lean()
     ]);
 
+  const dFacet = deptAgg[0] || {};
+  const sMap = Object.fromEntries((dFacet.byStatus || []).map((s) => [s._id, s.count]));
+  const total = dFacet.total?.[0]?.count || 0;
+
   res.status(200).json({
     success: true,
     data: {
       department,
-      stats: { total, assigned, inProgress, resolved, unreadNotifications },
+      stats: {
+        total,
+        assigned: sMap["Assigned"] || 0,
+        inProgress: sMap["In Progress"] || 0,
+        resolved: sMap["Resolved"] || 0,
+        unreadNotifications
+      },
       recentIssues
     }
   });

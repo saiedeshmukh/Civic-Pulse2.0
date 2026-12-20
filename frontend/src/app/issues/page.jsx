@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { MapPin, ThumbsUp } from "lucide-react";
 import { api } from "@/lib/api";
@@ -128,9 +129,12 @@ export default function PublicIssuesPage() {
                 className="issue-item-card"
               >
                 {issue.imageUrl && (
-                  <img
+                  <Image
                     src={resolveImageUrl(issue.imageUrl)}
                     alt={issue.title}
+                    width={480}
+                    height={164}
+                    unoptimized
                     className="issue-item-img"
                   />
                 )}

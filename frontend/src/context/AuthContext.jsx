@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api, getStoredToken, setStoredToken, setUnauthorizedHandler } from "@/lib/api";
 
 const AuthContext = createContext(null);
@@ -55,46 +55,51 @@ export function AuthProvider({ children }) {
     refreshUser();
   }, [refreshUser]);
 
-  const login = async (email, password) => {
+  const clearSessionMessage = useCallback(() => setSessionMessage(""), []);
+
+  const login = useCallback(async (email, password) => {
     setSessionMessage("");
     const res = await api.post("/auth/login", { email, password }, { auth: false });
     setStoredToken(res.token);
     setUser(res.user);
     localStorage.setItem("civic_pulse_user", JSON.stringify(res.user));
     return res.user;
-  };
+  }, []);
 
-  const register = async (payload) => {
+  const register = useCallback(async (payload) => {
     setSessionMessage("");
     const res = await api.post("/auth/register", payload, { auth: false });
     setStoredToken(res.token);
     setUser(res.user);
     localStorage.setItem("civic_pulse_user", JSON.stringify(res.user));
     return res.user;
-  };
+  }, []);
 
-  const updateProfile = async (payload) => {
+  const updateProfile = useCallback(async (payload) => {
     const res = await api.patch("/auth/profile", payload);
     setUser(res.user);
     localStorage.setItem("civic_pulse_user", JSON.stringify(res.user));
     return res.user;
-  };
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      sessionMessage,
+      clearSessionMessage,
+      isAuthenticated: Boolean(user),
+      login,
+      register,
+      logout,
+      refreshUser,
+      updateProfile
+    }),
+    [user, loading, sessionMessage, clearSessionMessage, login, register, logout, refreshUser, updateProfile]
+  );
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        sessionMessage,
-        clearSessionMessage: () => setSessionMessage(""),
-        isAuthenticated: Boolean(user),
-        login,
-        register,
-        logout,
-        refreshUser,
-        updateProfile
-      }}
-    >
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

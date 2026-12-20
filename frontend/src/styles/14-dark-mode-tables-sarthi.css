@@ -1,0 +1,257 @@
+/* Forms, Filter Bar, Chips, Polls */
+[data-theme="dark"] .field input,
+[data-theme="dark"] .field select,
+[data-theme="dark"] .field textarea,
+[data-theme="dark"] .filter-bar input,
+[data-theme="dark"] .filter-bar select,
+[data-theme="dark"] .table-select,
+[data-theme="dark"] .dept-issue-remark-input {
+  background: #240046;
+  border-color: rgba(244, 245, 248, 0.22);
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .field input:focus,
+[data-theme="dark"] .field select:focus,
+[data-theme="dark"] .field textarea:focus,
+[data-theme="dark"] .filter-bar input:focus,
+[data-theme="dark"] .filter-bar select:focus,
+[data-theme="dark"] .table-select:focus,
+[data-theme="dark"] .dept-issue-remark-input:focus {
+  background: #240046;
+  border-color: #FF6D00;
+  box-shadow: 0 0 0 3px rgba(255, 109, 0, 0.35);
+}
+
+[data-theme="dark"] .field input:disabled,
+[data-theme="dark"] .field select:disabled,
+[data-theme="dark"] .field textarea:disabled {
+  background: rgba(36, 0, 70, 0.6);
+  color: #B5BDCF;
+}
+
+[data-theme="dark"] .chip {
+  background: #3C096C;
+  border-color: rgba(244, 245, 248, 0.22);
+  color: #D8DCE6;
+}
+
+[data-theme="dark"] .chip:hover {
+  border-color: #FF6D00;
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .chip.active {
+  background: #FF6D00;
+  border-color: #FF6D00;
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .poll-option {
+  background: #240046;
+  border-color: rgba(244, 245, 248, 0.2);
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .poll-option:hover:not(:disabled),
+[data-theme="dark"] .poll-option.selected {
+  border-color: #FF6D00;
+}
+
+[data-theme="dark"] .poll-option-fill {
+  background: #5A189A;
+}
+
+/* Badges & Tracking Code Pills */
+[data-theme="dark"] .badge-status-pending,
+[data-theme="dark"] .badge-priority-low,
+[data-theme="dark"] .badge-role-citizen {
+  background: #240046;
+  color: #D8DCE6;
+  border: 1px solid rgba(244, 245, 248, 0.2);
+}
+
+[data-theme="dark"] .badge-status-under-review,
+[data-theme="dark"] .badge-status-assigned,
+[data-theme="dark"] .badge-status-in-progress,
+[data-theme="dark"] .badge-priority-medium,
+[data-theme="dark"] .badge-priority-high,
+[data-theme="dark"] .badge-role-department {
+  background: #5A189A;
+  color: #F4F5F8;
+  border: 1px solid rgba(255, 109, 0, 0.65);
+}
+
+[data-theme="dark"] .badge-status-resolved,
+[data-theme="dark"] .badge-status-rejected,
+[data-theme="dark"] .badge-priority-critical,
+[data-theme="dark"] .badge-role-admin {
+  background: #FF6D00;
+  color: #F4F5F8;
+  border: 1px solid #FF6D00;
+}
+
+[data-theme="dark"] .tracking-code,
+[data-theme="dark"] .recent-submissions-table .tracking-code {
+  background: #240046;
+  border-color: rgba(244, 245, 248, 0.24);
+  color: #F4F5F8;
+}
+
+/* All Data Tables & Mobile Stacked Table Cards */
+[data-theme="dark"] .data-table thead th,
+[data-theme="dark"] .recent-submissions-table thead th {
+  background: #240046;
+  color: #D8DCE6;
+  border-bottom-color: rgba(244, 245, 248, 0.22);
+}
+
+[data-theme="dark"] .data-table tbody tr,
+[data-theme="dark"] .recent-submissions-table tbody tr {
+  background: #3C096C;
+}
+
+[data-theme="dark"] .data-table tbody tr:hover,
+[data-theme="dark"] .recent-submissions-table tbody tr:hover {
+  background: rgba(244, 245, 248, 0.08);
+}
+
+[data-theme="dark"] .data-table td,
+[data-theme="dark"] .recent-submissions-table td {
+  color: #D8DCE6;
+  border-bottom-color: rgba(244, 245, 248, 0.14);
+}
+
+[data-theme="dark"] .recent-submissions-table .rs-issue-link,
+[data-theme="dark"] .table-issue-link {
+  color: #F4F5F8;
+  text-decoration: underline;
+  text-decoration-color: #FF6D00;
+  text-underline-offset: 3px;
+}
+
+[data-theme="dark"] .recent-submissions-table .rs-issue-link:hover,
+[data-theme="dark"] .table-issue-link:hover {
+  color: #F4F5F8;
+  text-decoration-color: #F4F5F8;
+}
+
+[data-theme="dark"] .recent-submissions-table .rs-col-reporter,
+[data-theme="dark"] .table-primary-text {
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .recent-submissions-table .rs-col-department,
+[data-theme="dark"] .recent-submissions-table .rs-col-date,
+[data-theme="dark"] .table-subtext {
+  color: #D8DCE6;
+}
+
+@media (max-width: 860px) {
+  [data-theme="dark"] .admin-issues-table tbody tr {
+    background: #240046;
+    border-color: rgba(244, 245, 248, 0.16);
+  }
+}
+
+@media (max-width: 768px) {
+  [data-theme="dark"] .admin-users-table tbody tr,
+  [data-theme="dark"] .my-issues-table tbody tr {
+    background: #240046;
+    border-color: rgba(244, 245, 248, 0.16);
+  }
+}
+
+@media (max-width: 720px) {
+  [data-theme="dark"] .recent-submissions-table tbody tr {
+    background: #240046;
+    border-color: rgba(244, 245, 248, 0.16);
+  }
+}
+
+/* Rows, Alerts, Skeletons, Modals, Toasts, Demo Creds */
+[data-theme="dark"] .row-item,
+[data-theme="dark"] .timeline-body,
+[data-theme="dark"] .demo-creds {
+  background: #240046;
+  border-color: rgba(244, 245, 248, 0.14);
+}
+
+[data-theme="dark"] .row-item:hover {
+  background: #5A189A;
+  border-color: #FF6D00;
+}
+
+[data-theme="dark"] .row-item.unread {
+  background: #5A189A;
+  border-color: #FF6D00;
+}
+
+[data-theme="dark"] .demo-cred-btn {
+  background: #3C096C;
+  border-color: rgba(244, 245, 248, 0.16);
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .demo-cred-btn:hover {
+  background: #5A189A;
+  border-color: #FF6D00;
+}
+
+[data-theme="dark"] .alert-error,
+[data-theme="dark"] .alert-success {
+  background: #5A189A;
+  border-color: #FF6D00;
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .skeleton {
+  background: linear-gradient(
+    90deg,
+    #240046 25%,
+    #3C096C 50%,
+    #240046 75%
+  );
+  background-size: 200% 100%;
+}
+
+[data-theme="dark"] .modal-panel,
+[data-theme="dark"] .toast-item {
+  background: #3C096C;
+  border-color: rgba(244, 245, 248, 0.22);
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .modal-icon-danger {
+  background: #5A189A;
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .toast-success,
+[data-theme="dark"] .toast-error {
+  border-color: #FF6D00;
+  background: #3C096C;
+}
+
+[data-theme="dark"] .toast-success .toast-icon,
+[data-theme="dark"] .toast-error .toast-icon,
+[data-theme="dark"] .toast-info .toast-icon {
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .timeline-dot {
+  background: #FF6D00;
+  box-shadow: 0 0 0 4px #5A189A;
+}
+
+[data-theme="dark"] .spin-icon {
+  color: #FF6D00;
+}
+
+[data-theme="dark"] .cp-logo-wordmark strong {
+  color: #F4F5F8;
+  text-decoration: underline;
+  text-decoration-color: #FF6D00;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}

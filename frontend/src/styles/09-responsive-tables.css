@@ -1,0 +1,449 @@
+/* ==========================================================================
+   RESPONSIVE DATA TABLES: ADMIN ISSUES, ADMIN USERS, MY COMPLAINTS
+   ========================================================================== */
+.admin-issues-table {
+  min-width: 960px;
+}
+
+.admin-issues-table .col-id {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.admin-issues-table .col-issue {
+  min-width: 220px;
+  max-width: 340px;
+}
+
+.admin-issues-table .col-priority,
+.admin-issues-table .col-status,
+.admin-issues-table .col-date,
+.admin-issues-table .col-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.admin-issues-table .col-department {
+  min-width: 180px;
+  max-width: 230px;
+}
+
+.admin-issues-table .col-date {
+  color: var(--ivory-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-issues-table .col-actions,
+.admin-users-table .col-actions,
+.my-issues-table .col-actions {
+  text-align: right;
+}
+
+.admin-users-table {
+  min-width: 820px;
+}
+
+.admin-users-table .col-user {
+  min-width: 210px;
+  max-width: 300px;
+}
+
+.admin-users-table .col-role,
+.admin-users-table .col-status,
+.admin-users-table .col-date,
+.admin-users-table .col-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.admin-users-table .col-department {
+  min-width: 180px;
+  max-width: 230px;
+}
+
+.admin-users-table .col-date {
+  color: var(--ivory-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.my-issues-table {
+  min-width: 940px;
+}
+
+.my-issues-table .col-id,
+.my-issues-table .col-category,
+.my-issues-table .col-department,
+.my-issues-table .col-priority,
+.my-issues-table .col-status,
+.my-issues-table .col-date,
+.my-issues-table .col-actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.my-issues-table .col-issue {
+  min-width: 220px;
+  max-width: 340px;
+}
+
+.my-issues-table .col-category,
+.my-issues-table .col-department {
+  color: var(--ivory-soft);
+}
+
+.my-issues-table .col-date {
+  color: var(--ivory-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stacked card layout for Admin Issues table at <= 860px */
+@media (max-width: 860px) {
+  .admin-issues-table {
+    min-width: 0;
+    display: block;
+  }
+
+  .admin-issues-table thead {
+    display: none;
+  }
+
+  .admin-issues-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .admin-issues-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "id priority"
+      "issue issue"
+      "department department"
+      "status status"
+      "date date"
+      "actions actions";
+    gap: 10px 12px;
+    padding: 15px 16px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .admin-issues-table tbody tr:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  .admin-issues-table td,
+  .admin-issues-table td:first-child,
+  .admin-issues-table td:last-child {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    border-bottom: none;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .admin-issues-table .col-id {
+    grid-area: id;
+    align-self: center;
+  }
+
+  .admin-issues-table .col-priority {
+    grid-area: priority;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .admin-issues-table .col-issue,
+  .admin-issues-table tbody tr:last-child td.col-issue {
+    grid-area: issue;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .admin-issues-table .col-department {
+    grid-area: department;
+  }
+
+  .admin-issues-table .col-status {
+    grid-area: status;
+  }
+
+  .admin-issues-table .col-date {
+    grid-area: date;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 12.5px;
+  }
+
+  .admin-issues-table .col-actions {
+    grid-area: actions;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .admin-issues-table .col-actions .table-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .admin-issues-table .col-department::before,
+  .admin-issues-table .col-status::before,
+  .admin-issues-table .col-date::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ivory-muted);
+    margin-bottom: 5px;
+  }
+
+  .admin-issues-table .col-date::before {
+    margin-bottom: 0;
+  }
+
+  .admin-issues-table .table-select,
+  .admin-issues-table .table-select-sm {
+    max-width: none;
+    width: 100%;
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .admin-issues-table .table-stack-cell {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .admin-issues-table .table-stack-cell .table-select-sm {
+    flex: 1 1 150px;
+  }
+}
+
+/* Stacked card layout for Admin Users & My Complaints tables at <= 768px */
+@media (max-width: 768px) {
+  .table-card {
+    padding: 16px;
+  }
+
+  .admin-users-table,
+  .my-issues-table {
+    min-width: 0;
+    display: block;
+  }
+
+  .admin-users-table thead,
+  .my-issues-table thead {
+    display: none;
+  }
+
+  .admin-users-table tbody,
+  .my-issues-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .admin-users-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "user status"
+      "role role"
+      "department department"
+      "date actions";
+    gap: 10px 12px;
+    padding: 15px 16px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .admin-users-table tbody tr:hover,
+  .my-issues-table tbody tr:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  .admin-users-table td,
+  .admin-users-table td:first-child,
+  .admin-users-table td:last-child,
+  .my-issues-table td,
+  .my-issues-table td:first-child,
+  .my-issues-table td:last-child {
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    border-bottom: none;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .admin-users-table .col-user {
+    grid-area: user;
+  }
+
+  .admin-users-table .col-status {
+    grid-area: status;
+    justify-self: end;
+    align-self: start;
+  }
+
+  .admin-users-table .col-role {
+    grid-area: role;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .admin-users-table .col-department {
+    grid-area: department;
+  }
+
+  .admin-users-table .col-date {
+    grid-area: date;
+    align-self: center;
+    font-size: 12.5px;
+  }
+
+  .admin-users-table .col-actions {
+    grid-area: actions;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .admin-users-table .col-role::before,
+  .admin-users-table .col-department::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ivory-muted);
+    margin-bottom: 5px;
+  }
+
+  .admin-users-table .table-stack-cell {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .admin-users-table .table-select,
+  .admin-users-table .table-select-sm {
+    max-width: none;
+    width: 100%;
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .admin-users-table .table-stack-cell .table-select-sm {
+    flex: 1 1 140px;
+  }
+
+  .my-issues-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "id status"
+      "issue issue"
+      "category category"
+      "department department"
+      "priority priority"
+      "date date"
+      "actions actions";
+    gap: 8px 12px;
+    padding: 15px 16px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .my-issues-table .col-id {
+    grid-area: id;
+    align-self: center;
+  }
+
+  .my-issues-table .col-status {
+    grid-area: status;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .my-issues-table .col-issue,
+  .my-issues-table tbody tr:last-child td.col-issue {
+    grid-area: issue;
+    padding-top: 2px;
+    padding-bottom: 10px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .my-issues-table .col-category,
+  .my-issues-table .col-department,
+  .my-issues-table .col-priority,
+  .my-issues-table .col-date {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: right;
+    font-size: 12.5px;
+  }
+
+  .my-issues-table .col-category {
+    grid-area: category;
+  }
+
+  .my-issues-table .col-department {
+    grid-area: department;
+  }
+
+  .my-issues-table .col-priority {
+    grid-area: priority;
+  }
+
+  .my-issues-table .col-date {
+    grid-area: date;
+  }
+
+  .my-issues-table .col-actions {
+    grid-area: actions;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .my-issues-table .col-actions .table-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .my-issues-table .col-category::before,
+  .my-issues-table .col-department::before,
+  .my-issues-table .col-priority::before,
+  .my-issues-table .col-date::before {
+    content: attr(data-label);
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ivory-muted);
+    flex-shrink: 0;
+    text-align: left;
+  }
+}

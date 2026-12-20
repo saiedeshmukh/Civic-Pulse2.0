@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { m, useInView, useReducedMotion } from "framer-motion";
 import { CheckCircle2, MapPin, ShieldCheck, Activity } from "lucide-react";
 
 const FLOAT_EASE = "easeInOut";
@@ -52,7 +52,7 @@ export function HeroCivicGraphic() {
   return (
     <div className="lp-hero-art" aria-hidden="true">
       {/* Backing rounded architectural panel */}
-      <motion.div
+      <m.div
         className="lp-hero-backdrop-shape"
         initial={reduced ? false : { opacity: 0, scale: 0.92 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -60,14 +60,14 @@ export function HeroCivicGraphic() {
       />
 
       {/* Corner curved accent block (signature reference motif) */}
-      <motion.div
+      <m.div
         className="lp-hero-corner-shape"
         animate={reduced ? undefined : { y: [0, -8, 0] }}
         transition={{ duration: 6, repeat: Infinity, ease: FLOAT_EASE }}
       />
 
       {/* Main illustrated civic skyline card */}
-      <motion.div
+      <m.div
         className="lp-hero-scene"
         initial={reduced ? false : { opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
@@ -156,7 +156,7 @@ export function HeroCivicGraphic() {
 
           {/* Pulsing hero location pin */}
           <g transform="translate(188, 62)">
-            <motion.circle
+            <m.circle
               cx="22"
               cy="22"
               r="22"
@@ -176,10 +176,10 @@ export function HeroCivicGraphic() {
           <circle cx="108" cy="134" r="6" className="lp-svg-marker-dot" />
           <circle cx="346" cy="138" r="6" className="lp-svg-marker-dot-alt" />
         </svg>
-      </motion.div>
+      </m.div>
 
       {/* Floating UI status chips */}
-      <motion.div
+      <m.div
         className="lp-float-chip lp-float-chip-top"
         initial={reduced ? false : { opacity: 0, x: -18 }}
         animate={reduced ? { opacity: 1 } : { opacity: 1, x: 0, y: [0, -7, 0] }}
@@ -200,9 +200,9 @@ export function HeroCivicGraphic() {
           <strong>Issue Resolved</strong>
           <span>Unique tracking verified</span>
         </div>
-      </motion.div>
+      </m.div>
 
-      <motion.div
+      <m.div
         className="lp-float-chip lp-float-chip-bottom"
         initial={reduced ? false : { opacity: 0, x: 18 }}
         animate={reduced ? { opacity: 1 } : { opacity: 1, x: 0, y: [0, 7, 0] }}
@@ -223,7 +223,7 @@ export function HeroCivicGraphic() {
           <strong>Real-Time Routing</strong>
           <span>Department assigned</span>
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }
@@ -309,7 +309,7 @@ export function StorytellingCivicGraphic() {
           strokeLinecap="round"
         />
         {!reduced && (
-          <motion.circle
+          <m.circle
             r="6"
             className="lp-story-pulse-dot"
             initial={{ cx: 80, cy: 96 }}
@@ -327,7 +327,7 @@ export function StorytellingCivicGraphic() {
         {stages.map((stage, idx) => {
           const Icon = stage.icon;
           return (
-            <motion.div
+            <m.div
               key={stage.label}
               className="lp-story-node"
               initial={reduced ? false : { opacity: 0, y: 16 }}
@@ -340,7 +340,7 @@ export function StorytellingCivicGraphic() {
               </span>
               <strong>{stage.label}</strong>
               <span>{stage.sub}</span>
-            </motion.div>
+            </m.div>
           );
         })}
       </div>
