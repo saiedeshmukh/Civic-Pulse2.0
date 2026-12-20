@@ -63,6 +63,7 @@ export default function RegisterPage() {
               id="name"
               name="name"
               type="text"
+              autoComplete="name"
               placeholder="e.g. Neha Deshmukh"
               value={form.name}
               onChange={handleChange}
@@ -77,6 +78,7 @@ export default function RegisterPage() {
               id="email"
               name="email"
               type="email"
+              autoComplete="email"
               placeholder="you@example.com"
               value={form.email}
               onChange={handleChange}
@@ -90,6 +92,7 @@ export default function RegisterPage() {
               id="password"
               name="password"
               type="password"
+              autoComplete="new-password"
               placeholder="Minimum 6 characters"
               value={form.password}
               onChange={handleChange}
@@ -117,6 +120,7 @@ export default function RegisterPage() {
                 id="phone"
                 name="phone"
                 type="tel"
+                autoComplete="tel"
                 placeholder="9800000000"
                 value={form.phone}
                 onChange={handleChange}

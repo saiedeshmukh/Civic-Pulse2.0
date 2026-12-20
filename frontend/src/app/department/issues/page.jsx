@@ -78,12 +78,18 @@ function DepartmentIssuesContent() {
 
       <div className="filter-bar">
         <input
+          id="dept-issues-search"
+          name="search"
           type="text"
+          aria-label="Search assigned issues"
           placeholder="Search tracking ID, title, or location..."
           value={filters.search}
           onChange={(e) => setFilters((p) => ({ ...p, search: e.target.value, page: 1 }))}
         />
         <select
+          id="dept-issues-status"
+          name="status"
+          aria-label="Filter by status"
           value={filters.status}
           onChange={(e) => setFilters((p) => ({ ...p, status: e.target.value, page: 1 }))}
         >

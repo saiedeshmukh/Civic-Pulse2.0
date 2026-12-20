@@ -75,7 +75,10 @@ function MyIssuesContent() {
 
       <div className="filter-bar">
         <input
+          id="my-issues-search"
+          name="search"
           type="text"
+          aria-label="Search my complaints"
           placeholder="Search tracking ID, title, or location..."
           value={search}
           onChange={(e) => {
@@ -84,6 +87,9 @@ function MyIssuesContent() {
           }}
         />
         <select
+          id="my-issues-status"
+          name="status"
+          aria-label="Filter by status"
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);

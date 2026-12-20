@@ -92,12 +92,18 @@ function PublicIssuesContent() {
 
       <div className="filter-bar">
         <input
+          id="issues-search"
+          name="search"
           type="text"
+          aria-label="Search issues"
           placeholder="Search tracking ID, title, or location..."
           value={filters.search}
           onChange={(e) => updateFilter("search", e.target.value)}
         />
         <select
+          id="issues-category"
+          name="category"
+          aria-label="Filter by category"
           value={filters.category}
           onChange={(e) => updateFilter("category", e.target.value)}
         >
@@ -107,6 +113,9 @@ function PublicIssuesContent() {
           ))}
         </select>
         <select
+          id="issues-status"
+          name="status"
+          aria-label="Filter by status"
           value={filters.status}
           onChange={(e) => updateFilter("status", e.target.value)}
         >
@@ -116,6 +125,9 @@ function PublicIssuesContent() {
           ))}
         </select>
         <select
+          id="issues-sort"
+          name="sort"
+          aria-label="Sort issues"
           value={filters.sort}
           onChange={(e) => updateFilter("sort", e.target.value)}
         >
