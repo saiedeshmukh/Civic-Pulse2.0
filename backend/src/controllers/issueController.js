@@ -7,140 +7,27 @@ const {
   ISSUE_STATUSES
 } = require("../constants/issueWorkflow");
 const {
-  generateTrackingId,
-  findDepartmentForCategory,
-  validateStatusTransition
+  populateIssueQuery,
+  validateStatusTransition,
+  createIssueRecord
 } = require("../services/issueService");
 const {
   createNotification,
-  notifyRole,
   notifyDepartment
 } = require("../services/notificationService");
 const { AppError, asyncHandler } = require("../middleware/errorHandler");
 
-function populateIssueQuery(query) {
-  return query
-    .populate("reportedBy", "name email ward role")
-    .populate("assignedDepartment", "name code email phone")
-    .populate("assignedTo", "name email")
-    .populate("statusHistory.changedBy", "name role");
-}
-
 // POST /api/issues (Authenticated — Citizen or Admin)
 const createIssue = asyncHandler(async (req, res) => {
-  const {
-    title,
-    category,
-    description,
-    location,
-    ward,
-    priority = "Medium",
-    imageUrl,
-    submissionKey,
-    departmentId
-  } = req.body;
-
-  if (!title || !category || !description || !location) {
-    throw new AppError("Title, category, description, and location are required.", 400);
-  }
-  if (!ISSUE_CATEGORIES.includes(category)) {
-    throw new AppError(`Invalid category. Choose from: ${ISSUE_CATEGORIES.join(", ")}`, 400);
-  }
-  if (!ISSUE_PRIORITIES.includes(priority)) {
-    throw new AppError(`Invalid priority. Choose from: ${ISSUE_PRIORITIES.join(", ")}`, 400);
-  }
-
-  // Duplicate submission prevention via idempotency key or identical recent report
-  if (submissionKey) {
-    const existingByKey = await Issue.findOne({ submissionKey: String(submissionKey) });
-    if (existingByKey) {
-      throw new AppError("Duplicate submission detected. This report was already received.", 409);
-    }
-  }
-  const recentDuplicate = await Issue.findOne({
-    reportedBy: req.user._id,
-    title: title.trim(),
-    location: location.trim(),
-    createdAt: { $gte: new Date(Date.now() - 60 * 1000) }
+  const populated = await createIssueRecord({
+    user: req.user,
+    payload: req.body,
+    file: req.file || null
   });
-  if (recentDuplicate) {
-    throw new AppError(
-      `A similar report (${recentDuplicate.trackingId}) was just submitted. Please wait before resubmitting.`,
-      409
-    );
-  }
-
-  const trackingId = await generateTrackingId();
-  let matchedDepartment = null;
-  if (departmentId) {
-    matchedDepartment = await Department.findById(departmentId).select("_id name code");
-  }
-  if (!matchedDepartment) {
-    matchedDepartment = await findDepartmentForCategory(category);
-  }
-  const resolvedImage = req.file
-    ? `/uploads/${req.file.filename}`
-    : imageUrl
-    ? imageUrl.trim()
-    : "";
-
-  const issue = await Issue.create({
-    trackingId,
-    title: title.trim(),
-    category,
-    description: description.trim(),
-    location: location.trim(),
-    ward: ward ? ward.trim() : req.user.ward || "",
-    priority,
-    imageUrl: resolvedImage,
-    status: "Pending",
-    reportedBy: req.user._id,
-    assignedDepartment: matchedDepartment ? matchedDepartment._id : null,
-    submissionKey: submissionKey ? String(submissionKey) : null,
-    statusHistory: [
-      {
-        status: "Pending",
-        note: matchedDepartment
-          ? `Report filed. Suggested department: ${matchedDepartment.name}.`
-          : "Report filed and awaiting review.",
-        changedBy: req.user._id,
-        changedAt: new Date()
-      }
-    ]
-  });
-
-  // Notify citizen, admins, and matched department staff
-  await Promise.all([
-    createNotification({
-      user: req.user._id,
-      issue: issue._id,
-      type: "ISSUE_CREATED",
-      title: `Report Received: ${issue.trackingId}`,
-      message: `Your issue "${issue.title}" has been logged${
-        matchedDepartment ? ` and routed to ${matchedDepartment.name}` : ""
-      }.`
-    }),
-    notifyRole("admin", {
-      issue: issue._id,
-      type: "ISSUE_CREATED",
-      title: `New Issue: ${issue.trackingId}`,
-      message: `${req.user.name} reported "${issue.title}" (${issue.category}) in ${issue.location}.`
-    }),
-    matchedDepartment
-      ? notifyDepartment(matchedDepartment._id, {
-          issue: issue._id,
-          type: "ISSUE_CREATED",
-          title: `Incoming Issue: ${issue.trackingId}`,
-          message: `New ${issue.category} report "${issue.title}" matches your department.`
-        })
-      : Promise.resolve()
-  ]);
-
-  const populated = await populateIssueQuery(Issue.findById(issue._id));
 
   res.status(201).json({
     success: true,
-    message: `Issue reported successfully with tracking ID ${issue.trackingId}.`,
+    message: `Issue reported successfully with tracking ID ${populated.trackingId}.`,
     data: populated
   });
 });
