@@ -16,9 +16,9 @@ const env = {
     Number(process.env.MONGO_SERVER_SELECTION_TIMEOUT_MS) || 10000
   ),
   MONGO_IP_FAMILY:
-    process.env.MONGO_IP_FAMILY !== undefined && process.env.MONGO_IP_FAMILY !== ""
+    process.env.MONGO_IP_FAMILY === "4" || process.env.MONGO_IP_FAMILY === "6"
       ? Number(process.env.MONGO_IP_FAMILY)
-      : 4,
+      : 0,
   ALLOW_MEMORY_DB_FALLBACK: process.env.ALLOW_MEMORY_DB_FALLBACK === "true",
   JWT_SECRET: process.env.JWT_SECRET || "civicpulse_dev_secret_change_me",
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "7d",

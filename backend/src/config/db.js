@@ -17,6 +17,10 @@ function sanitizeMongoUri(rawUri = "") {
   }
 }
 
+function isAuthError(err) {
+  return /authentication failed|bad auth|auth failed/i.test(err?.message || "");
+}
+
 function classifyMongoError(err) {
   const serverErrors = [];
   if (err?.reason?.servers instanceof Map) {
@@ -31,7 +35,7 @@ function classifyMongoError(err) {
   if (/tlsv1 alert internal error|SSL alert number 80/i.test(combined)) {
     return "TLS handshake rejected by Atlas (SSL alert 80). Common causes: Atlas Network Access IP whitelist mismatch or ISP DNS64/NAT64 IPv6 routing bypassing whitelisted IPv4.";
   }
-  if (/authentication failed|bad auth|auth failed/i.test(combined)) {
+  if (isAuthError(err)) {
     return "Authentication failed. Verify database username, password URL-encoding, and Atlas user permissions/authSource.";
   }
   if (/querySrv|ENOTFOUND|EAI_AGAIN/i.test(combined)) {
@@ -43,27 +47,73 @@ function classifyMongoError(err) {
   return "";
 }
 
+/**
+ * Builds the sequence of IP family strategies to try for Mongoose.
+ * Eliminates Node's non-deterministic Happy Eyeballs race on dual-stack/NAT64 networks
+ * by trying pure IPv6 (6) then pure IPv4 (4) for remote URIs (and IPv4 first for local URIs).
+ */
+function getConnectionStrategies(configuredFamily = env.MONGO_IP_FAMILY, uri = env.MONGO_URI) {
+  if (configuredFamily === 4 || configuredFamily === 6) {
+    return [configuredFamily];
+  }
+  const isLocal = /:\/\/([^/@]+@)?(localhost|127\.0\.0\.1|\[::1\])([:/?]|$)/i.test(uri || "");
+  return isLocal ? [4, 0] : [6, 4, 0];
+}
+
+async function connectWithFallback({ uri, timeoutMs, strategies, connectFn = (u, o) => mongoose.connect(u, o) }) {
+  let lastErr = null;
+  for (let i = 0; i < strategies.length; i++) {
+    const fam = strategies[i];
+    const hasNext = i < strategies.length - 1;
+    const attemptTimeout = hasNext ? Math.min(timeoutMs, 6000) : timeoutMs;
+    const opts = {
+      serverSelectionTimeoutMS: attemptTimeout,
+      connectTimeoutMS: attemptTimeout
+    };
+    if (fam === 4 || fam === 6) {
+      opts.family = fam;
+    }
+
+    try {
+      await connectFn(uri, opts);
+      return { familyUsed: fam };
+    } catch (err) {
+      lastErr = err;
+      if (!hasNext || isAuthError(err)) {
+        throw err;
+      }
+      const nextFam = strategies[i + 1];
+      console.warn(
+        `[DB] Connection attempt (${fam ? `IPv${fam}` : "auto"}) failed; retrying with ${
+          nextFam ? `IPv${nextFam}` : "auto"
+        }...`
+      );
+    }
+  }
+  throw lastErr;
+}
+
 async function connectDB() {
   const safeTarget = sanitizeMongoUri(env.MONGO_URI);
   const hasExplicitEnv = Boolean(process.env.MONGO_URI || process.env.MONGODB_URI);
-  const ipFamily = env.MONGO_IP_FAMILY === 4 || env.MONGO_IP_FAMILY === 6 ? env.MONGO_IP_FAMILY : undefined;
+  const strategies = getConnectionStrategies(env.MONGO_IP_FAMILY, env.MONGO_URI);
 
   console.info(
     `[DB] Connecting target=${safeTarget} envSource=${
       hasExplicitEnv ? "backend/.env" : "default-local"
-    } ipFamily=${ipFamily ? `IPv${ipFamily}` : "auto"} timeoutMs=${env.MONGO_SERVER_SELECTION_TIMEOUT_MS}`
+    } ipFamily=${
+      env.MONGO_IP_FAMILY === 4 || env.MONGO_IP_FAMILY === 6
+        ? `IPv${env.MONGO_IP_FAMILY}`
+        : strategies.map((f) => (f ? `IPv${f}` : "auto")).join("->")
+    } timeoutMs=${env.MONGO_SERVER_SELECTION_TIMEOUT_MS}`
   );
 
-  const connectOpts = {
-    serverSelectionTimeoutMS: env.MONGO_SERVER_SELECTION_TIMEOUT_MS,
-    connectTimeoutMS: env.MONGO_SERVER_SELECTION_TIMEOUT_MS
-  };
-  if (ipFamily) {
-    connectOpts.family = ipFamily;
-  }
-
   try {
-    await mongoose.connect(env.MONGO_URI, connectOpts);
+    await connectWithFallback({
+      uri: env.MONGO_URI,
+      timeoutMs: env.MONGO_SERVER_SELECTION_TIMEOUT_MS,
+      strategies
+    });
     console.log(
       `MongoDB connected: ${mongoose.connection.host}/${mongoose.connection.name}`
     );
@@ -99,4 +149,11 @@ async function disconnectDB() {
   }
 }
 
-module.exports = { connectDB, disconnectDB, sanitizeMongoUri, classifyMongoError };
+module.exports = {
+  connectDB,
+  disconnectDB,
+  sanitizeMongoUri,
+  classifyMongoError,
+  getConnectionStrategies,
+  connectWithFallback
+};
