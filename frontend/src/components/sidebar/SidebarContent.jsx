@@ -153,9 +153,14 @@ export default function SidebarContent({
   }, [isDrawer, onCloseMobile]);
 
   const initials = (user?.name || "CP")
+    .replace(/\([^)]*\)/g, "")
     .trim()
+    .split(/\s+/)
+    .filter(Boolean)
     .slice(0, 2)
-    .toUpperCase();
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase() || "CP";
 
   return (
     <>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { MapPin, ThumbsUp } from "lucide-react";
 import { api } from "@/lib/api";
 import {
@@ -16,18 +17,32 @@ import { EmptyState, ErrorBanner } from "@/components/States";
 import { SkeletonCardGrid } from "@/components/Skeletons";
 import Pagination from "@/components/Pagination";
 
-export default function PublicIssuesPage() {
+function PublicIssuesContent() {
+  const searchParams = useSearchParams();
+  const initialCategory = (() => {
+    const param = searchParams.get("category");
+    return param && ISSUE_CATEGORIES.includes(param) ? param : "All";
+  })();
+
   const [issues, setIssues] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0 });
   const [filters, setFilters] = useState({
     search: "",
-    category: "All",
+    category: initialCategory,
     status: "All",
     sort: "-createdAt",
     page: 1
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const param = searchParams.get("category");
+    const nextCat = param && ISSUE_CATEGORIES.includes(param) ? param : "All";
+    setFilters((prev) =>
+      prev.category === nextCat ? prev : { ...prev, category: nextCat, page: 1 }
+    );
+  }, [searchParams]);
 
   const fetchIssues = useCallback(async () => {
     setLoading(true);
@@ -176,5 +191,27 @@ export default function PublicIssuesPage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function PublicIssuesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="page-stack">
+          <div className="page-header">
+            <div>
+              <h1 className="page-title">Public issue board</h1>
+              <p className="page-subtitle">
+                Browse, search, and track civic issues submitted across all wards.
+              </p>
+            </div>
+          </div>
+          <SkeletonCardGrid count={6} />
+        </div>
+      }
+    >
+      <PublicIssuesContent />
+    </Suspense>
   );
 }

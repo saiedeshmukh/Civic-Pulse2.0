@@ -50,11 +50,14 @@ export default function AppShell({ children }) {
     });
   }, []);
 
+  // 2. Initial application splash screen completes once auth hydrates (with failsafe cap)
   useEffect(() => {
     if (!authLoading) {
-      const t = setTimeout(() => setBootDone(true), 220);
+      const t = setTimeout(() => setBootDone(true), 120);
       return () => clearTimeout(t);
     }
+    const failsafe = setTimeout(() => setBootDone(true), 1800);
+    return () => clearTimeout(failsafe);
   }, [authLoading]);
 
   useEffect(() => {
@@ -324,7 +327,7 @@ export default function AppShell({ children }) {
               onNavigate={(href) => router.push(href)}
             />
 
-            {user.role === "citizen" && (
+            {user.role === "citizen" && pathname !== "/dashboard" && pathname !== "/report" && (
               <Link href="/report" className="btn-primary btn-sm">
                 <FilePlus2 size={15} />
                 <span className="hide-xs">Report Issue</span>
