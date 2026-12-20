@@ -200,18 +200,43 @@ export default function SarthiAssistant() {
           aria-label="Sarthi Civic Assistant"
         >
           <header className="sarthi-header">
-            <div className="sarthi-header-id">
-              <div className="sarthi-avatar">
-                <OrbitalLogoLoader size="sm" speed={1.8} active={sending} />
-              </div>
-              <div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <h2 className="sarthi-title">Sarthi</h2>
-                  <span className="sarthi-online-pill">AI Guide</span>
+            <div className="sarthi-header-top">
+              <div className="sarthi-header-id">
+                <div className="sarthi-avatar">
+                  <OrbitalLogoLoader size="sm" speed={1.8} active={sending} />
                 </div>
-                <p className="sarthi-subtitle">
-                  Report issues, track IDs & civic help
-                </p>
+                <div className="sarthi-header-copy">
+                  <div className="sarthi-title-row">
+                    <h2 className="sarthi-title">Sarthi</h2>
+                    <span className="sarthi-online-pill">AI Guide</span>
+                  </div>
+                  <p className="sarthi-subtitle">
+                    Report issues, track IDs & civic help
+                  </p>
+                </div>
+              </div>
+
+              <div className="sarthi-header-buttons">
+                {messages.length > 0 && (
+                  <button
+                    type="button"
+                    className="icon-btn-sm"
+                    onClick={clearChat}
+                    title="New conversation"
+                    aria-label="Start new conversation"
+                  >
+                    <RotateCcw size={14} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="icon-btn-sm"
+                  onClick={() => setOpen(false)}
+                  title="Close Sarthi"
+                  aria-label="Close Sarthi"
+                >
+                  <X size={16} />
+                </button>
               </div>
             </div>
 
@@ -228,26 +253,6 @@ export default function SarthiAssistant() {
                   </button>
                 ))}
               </div>
-              {messages.length > 0 && (
-                <button
-                  type="button"
-                  className="icon-btn-sm"
-                  onClick={clearChat}
-                  title="New conversation"
-                  aria-label="Start new conversation"
-                >
-                  <RotateCcw size={14} />
-                </button>
-              )}
-              <button
-                type="button"
-                className="icon-btn-sm"
-                onClick={() => setOpen(false)}
-                title="Close Sarthi"
-                aria-label="Close Sarthi"
-              >
-                <X size={16} />
-              </button>
             </div>
           </header>
 
