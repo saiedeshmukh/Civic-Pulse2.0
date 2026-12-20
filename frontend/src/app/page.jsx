@@ -20,7 +20,15 @@ import {
   Sparkles,
   TrendingUp,
   Vote,
-  Bell
+  Bell,
+  Droplets,
+  Route,
+  CloudRain,
+  Trash2,
+  Lightbulb,
+  HeartPulse,
+  Trees,
+  Compass
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/constants";
@@ -84,10 +92,26 @@ const CAPABILITIES = [
   { icon: ShieldCheck, label: "Public Accountability" }
 ];
 
+function getDepartmentIcon(dept) {
+  const haystack = `${dept?.name || ""} ${dept?.code || ""} ${(dept?.categories || []).join(" ")}`.toLowerCase();
+  if (haystack.includes("water") || haystack.includes("wtr")) return Droplets;
+  if (haystack.includes("road") || haystack.includes("infra") || haystack.includes("rds")) return Route;
+  if (haystack.includes("drain") || haystack.includes("storm") || haystack.includes("drn")) return CloudRain;
+  if (haystack.includes("sanit") || haystack.includes("waste") || haystack.includes("garbage") || haystack.includes("san")) return Trash2;
+  if (haystack.includes("light") || haystack.includes("electr") || haystack.includes("elc")) return Lightbulb;
+  if (haystack.includes("health") || haystack.includes("medical") || haystack.includes("hlt")) return HeartPulse;
+  if (haystack.includes("park") || haystack.includes("garden") || haystack.includes("pks")) return Trees;
+  if (haystack.includes("plan") || haystack.includes("town") || haystack.includes("urban")) return Compass;
+  return Building2;
+}
+
 export default function LandingPage() {
   const [summary, setSummary] = useState(null);
+  const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [deptLoading, setDeptLoading] = useState(true);
   const [error, setError] = useState("");
+  const [deptError, setDeptError] = useState("");
   const reduced = useReducedMotion();
   const storyRef = useRef(null);
 
@@ -113,8 +137,25 @@ export default function LandingPage() {
     }
   };
 
+  const loadDepartments = async () => {
+    setDeptLoading(true);
+    setDeptError("");
+    try {
+      const res = await api.get("/departments", {
+        auth: false,
+        params: { activeOnly: "true" }
+      });
+      setDepartments(res.data || []);
+    } catch (err) {
+      setDeptError(err.message);
+    } finally {
+      setDeptLoading(false);
+    }
+  };
+
   useEffect(() => {
     loadSummary();
+    loadDepartments();
   }, []);
 
   const reveal = reduced
@@ -420,7 +461,83 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 6. LIVE PUBLIC REPORTS & RESOLUTION PULSE (Real API Data) */}
+        {/* 6. OUR DEPARTMENTS (Real Backend Data) */}
+        <section className="lp-section lp-departments-section" aria-labelledby="our-departments-heading">
+          <div className="lp-container">
+            <motion.div className="lp-section-head-center" {...reveal}>
+              <span className="lp-dept-eyebrow">Our Departments</span>
+              <h2 id="our-departments-heading" className="lp-section-title">
+                Connecting Citizens with the Right Departments
+              </h2>
+              <p className="lp-section-subtitle">
+                Every civic issue reaches the municipal department responsible for
+                resolving it.
+              </p>
+            </motion.div>
+
+            <ErrorBanner message={deptError} onRetry={loadDepartments} />
+
+            {deptLoading ? (
+              <div className="lp-dept-grid">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="lp-dept-card lp-dept-skeleton">
+                    <div className="lp-dept-card-top">
+                      <span className="skeleton" style={{ width: 46, height: 46, borderRadius: 12 }} />
+                      <span className="skeleton skeleton-pill" style={{ width: 52, height: 24 }} />
+                    </div>
+                    <div className="skeleton skeleton-line w-60" style={{ height: 18 }} />
+                    <div className="skeleton skeleton-line w-100" />
+                    <div className="skeleton skeleton-line w-80" />
+                  </div>
+                ))}
+              </div>
+            ) : !deptError && departments.length === 0 ? (
+              <EmptyState
+                title="No departments available"
+                message="Active municipal departments will appear here once configured."
+              />
+            ) : (
+              <div className="lp-dept-grid">
+                {departments.map((dept, idx) => {
+                  const Icon = getDepartmentIcon(dept);
+                  const total = dept.stats?.totalIssues ?? 0;
+                  const resolved = dept.stats?.resolvedIssues ?? 0;
+                  return (
+                    <motion.article
+                      key={dept._id || dept.code}
+                      className="lp-dept-card"
+                      initial={reduced ? false : { opacity: 0, y: 24 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: "some" }}
+                      transition={{ duration: 0.48, delay: idx * 0.06, ease: EASE }}
+                    >
+                      <div className="lp-dept-card-top">
+                        <span className="lp-dept-icon" aria-hidden="true">
+                          <Icon size={22} strokeWidth={1.9} />
+                        </span>
+                        {dept.code && (
+                          <span className="tracking-code lp-dept-code">{dept.code}</span>
+                        )}
+                      </div>
+                      <h3 className="lp-dept-title">{dept.name}</h3>
+                      <p className="lp-dept-desc">
+                        {dept.description ||
+                          "Handles assigned municipal issues and service requests."}
+                      </p>
+                      <div className="lp-dept-meta">
+                        <span>{total} {total === 1 ? "report" : "reports"}</span>
+                        <span className="lp-dept-meta-sep" aria-hidden="true">·</span>
+                        <span>{resolved} resolved</span>
+                      </div>
+                    </motion.article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 7. LIVE PUBLIC REPORTS & RESOLUTION PULSE (Real API Data) */}
         <section className="lp-section lp-live-section">
           <div className="lp-container">
             <ErrorBanner message={error} onRetry={loadSummary} />

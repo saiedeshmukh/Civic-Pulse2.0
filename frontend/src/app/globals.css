@@ -6207,3 +6207,402 @@ button:disabled {
     justify-content: center;
   }
 }
+
+
+/* ==========================================================================
+   LANDING PAGE: OUR DEPARTMENTS SECTION & CARD HOVER MOTION GRAPHICS
+   ========================================================================== */
+.lp-departments-section {
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+.lp-dept-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.lp-dept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.lp-dept-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition:
+    transform 0.32s var(--ease),
+    box-shadow 0.32s var(--ease),
+    border-color 0.28s ease;
+}
+
+/* Soft animated accent sheen on hover */
+.lp-dept-card::before,
+.lp-service-card::before,
+.lp-step-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent 20%,
+    rgba(255, 122, 89, 0.09) 48%,
+    rgba(78, 159, 148, 0.08) 65%,
+    transparent 85%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.65s var(--ease);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lp-dept-card::after,
+.lp-step-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 55%, var(--teal) 100%);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.38s var(--ease);
+  pointer-events: none;
+}
+
+.lp-dept-card > *,
+.lp-service-card > *,
+.lp-step-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.lp-dept-card:hover {
+  transform: translateY(-6px) scale(1.015);
+  border-color: var(--primary-border);
+  box-shadow: 0 16px 32px rgba(17, 24, 39, 0.12);
+}
+
+.lp-dept-card:hover::before,
+.lp-service-card:hover::before,
+.lp-step-card:hover::before {
+  transform: translateX(110%);
+}
+
+.lp-dept-card:hover::after,
+.lp-step-card:hover::after {
+  transform: scaleX(1);
+}
+
+.lp-dept-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lp-dept-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  transition:
+    transform 0.32s var(--ease),
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.lp-dept-card:hover .lp-dept-icon {
+  transform: scale(1.1) rotate(-6deg);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+}
+
+.lp-dept-code {
+  flex-shrink: 0;
+}
+
+.lp-dept-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.lp-dept-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.lp-dept-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  margin-top: 2px;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lp-dept-meta-sep {
+  opacity: 0.6;
+}
+
+.lp-dept-skeleton {
+  pointer-events: none;
+}
+
+/* Enhanced smooth hover motion across existing landing-page cards */
+.lp-service-card {
+  position: relative;
+  transition:
+    transform 0.32s var(--ease),
+    box-shadow 0.32s var(--ease),
+    border-color 0.28s ease;
+}
+
+.lp-service-card:hover {
+  transform: translateY(-6px) scale(1.015);
+  box-shadow: 0 18px 34px rgba(17, 24, 39, 0.12);
+}
+
+.lp-service-card .lp-svc-svg {
+  transition: transform 0.36s var(--ease);
+}
+
+.lp-service-card:hover .lp-svc-svg {
+  transform: scale(1.05) translateY(-2px);
+}
+
+.lp-service-card .lp-service-tilt-badge {
+  transition: transform 0.32s var(--ease);
+}
+
+.lp-service-card:hover .lp-service-tilt-badge {
+  transform: rotate(-2deg) scale(1.06);
+}
+
+.lp-step-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.32s var(--ease),
+    box-shadow 0.32s var(--ease),
+    border-color 0.28s ease;
+}
+
+.lp-step-card:hover {
+  transform: translateY(-5px) scale(1.015);
+  box-shadow: 0 14px 30px rgba(17, 24, 39, 0.1);
+}
+
+.lp-step-card .step-num {
+  transition:
+    transform 0.32s var(--ease),
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.lp-step-card:hover .step-num {
+  transform: scale(1.1) rotate(-6deg);
+  background: var(--primary);
+  color: var(--white);
+}
+
+.lp-stat-cell {
+  transition: background 0.25s ease;
+}
+
+.lp-stat-cell:hover {
+  background: var(--bg-hover);
+}
+
+.lp-stat-cell .lp-stat-icon {
+  transition: transform 0.3s var(--ease);
+}
+
+.lp-stat-cell:hover .lp-stat-icon {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.lp-cap-tile {
+  transition:
+    transform 0.28s var(--ease),
+    box-shadow 0.28s var(--ease),
+    border-color 0.25s ease;
+}
+
+.lp-cap-tile:hover {
+  transform: translateY(-3px) scale(1.02);
+  border-color: var(--primary-border);
+  box-shadow: 0 8px 18px rgba(17, 24, 39, 0.08);
+}
+
+.lp-cap-tile svg {
+  transition: transform 0.28s var(--ease);
+}
+
+.lp-cap-tile:hover svg {
+  transform: scale(1.15) rotate(-6deg);
+}
+
+.lp-story-node {
+  transition:
+    transform 0.3s var(--ease),
+    background 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.lp-story-node:hover {
+  transform: translateY(-4px) scale(1.025);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.lp-story-node .lp-story-node-icon {
+  transition: transform 0.3s var(--ease);
+}
+
+.lp-story-node:hover .lp-story-node-icon {
+  transform: scale(1.12) rotate(-6deg);
+}
+
+/* Dark mode overrides (STRICTLY #181A2F, #37415C, #B4182B, #54162B + light text) */
+[data-theme="dark"] .lp-dept-eyebrow {
+  background: #54162B;
+  border-color: #B4182B;
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .lp-dept-card {
+  background: #37415C;
+  border-color: rgba(244, 245, 248, 0.14);
+}
+
+[data-theme="dark"] .lp-dept-card::before,
+[data-theme="dark"] .lp-service-card::before,
+[data-theme="dark"] .lp-step-card::before {
+  background: linear-gradient(
+    120deg,
+    transparent 20%,
+    rgba(180, 24, 43, 0.18) 50%,
+    rgba(84, 22, 43, 0.28) 66%,
+    transparent 86%
+  );
+}
+
+[data-theme="dark"] .lp-dept-card::after,
+[data-theme="dark"] .lp-step-card::after {
+  background: linear-gradient(90deg, #B4182B 0%, #54162B 100%);
+}
+
+[data-theme="dark"] .lp-dept-card:hover,
+[data-theme="dark"] .lp-step-card:hover,
+[data-theme="dark"] .lp-cap-tile:hover {
+  border-color: #B4182B;
+  box-shadow: 0 16px 32px rgba(24, 26, 47, 0.65);
+}
+
+[data-theme="dark"] .lp-dept-icon {
+  background: #54162B;
+  border-color: #B4182B;
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .lp-dept-card:hover .lp-dept-icon,
+[data-theme="dark"] .lp-step-card:hover .step-num {
+  background: #B4182B;
+  border-color: #B4182B;
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .lp-dept-title {
+  color: #F4F5F8;
+}
+
+[data-theme="dark"] .lp-dept-desc {
+  color: #D8DCE6;
+}
+
+[data-theme="dark"] .lp-dept-meta {
+  border-top-color: rgba(244, 245, 248, 0.14);
+  color: #B5BDCF;
+}
+
+[data-theme="dark"] .lp-stat-cell:hover {
+  background: rgba(244, 245, 248, 0.06);
+}
+
+[data-theme="dark"] .lp-story-node:hover {
+  background: #54162B;
+  border-color: #B4182B;
+}
+
+@media (max-width: 640px) {
+  .lp-dept-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lp-dept-card {
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-dept-card,
+  .lp-dept-card::before,
+  .lp-dept-card::after,
+  .lp-dept-icon,
+  .lp-service-card,
+  .lp-service-card::before,
+  .lp-service-card .lp-svc-svg,
+  .lp-service-card .lp-service-tilt-badge,
+  .lp-step-card,
+  .lp-step-card::before,
+  .lp-step-card::after,
+  .lp-step-card .step-num,
+  .lp-stat-cell,
+  .lp-stat-cell .lp-stat-icon,
+  .lp-cap-tile,
+  .lp-cap-tile svg,
+  .lp-story-node,
+  .lp-story-node .lp-story-node-icon {
+    transition: none !important;
+    transform: none !important;
+  }
+}
