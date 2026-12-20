@@ -16,9 +16,9 @@ async function startServer() {
       }
     }
 
-    app.listen(env.PORT, () => {
-      console.log(`Civic Pulse API listening on http://localhost:${env.PORT}`);
-    });
+    app.listen(env.PORT, "0.0.0.0", () => {
+  console.log(`Civic Pulse API listening on port ${env.PORT}`);
+});
   } catch (err) {
     console.error("Failed to start server:", err.message);
     process.exit(1);

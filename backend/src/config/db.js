@@ -12,7 +12,7 @@ async function connectDB() {
     return { mode: "mongodb", uri: env.MONGO_URI };
   } catch (err) {
     if (!env.ALLOW_MEMORY_DB_FALLBACK) {
-      console.error(`MongoDB connection failed (${env.MONGO_URI}): ${err.message}`);
+      console.error(`MongoDB connection failed: ${err.message}`);
       throw err;
     }
 
