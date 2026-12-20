@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -26,6 +27,8 @@ function ReportIssueContent() {
     imageUrl: ""
   });
   const [imageFile, setImageFile] = useState(null);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysisSummary, setAnalysisSummary] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submissionKey] = useState(
@@ -41,6 +44,39 @@ function ReportIssueContent() {
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleAnalyzePhoto = async () => {
+    if (!imageFile || analyzing) return;
+    if (imageFile.size > 5 * 1024 * 1024) {
+      toast.error("Image exceeds the 5 MB size limit.");
+      return;
+    }
+    setAnalyzing(true);
+    setError("");
+    try {
+      const fd = new FormData();
+      fd.append("image", imageFile);
+      if (form.description.trim()) fd.append("hint", form.description.trim());
+      const res = await api.post("/ai/analyze-image", fd, { isFormData: true });
+      const data = res?.data;
+      if (data) {
+        setAnalysisSummary(data);
+        setForm((prev) => ({
+          ...prev,
+          title: data.title || prev.title,
+          category: ISSUE_CATEGORIES.includes(data.category) ? data.category : prev.category,
+          priority: ISSUE_PRIORITIES.includes(data.priority) ? data.priority : prev.priority,
+          description: data.description || prev.description,
+          departmentId: data.suggestedDepartment?.id || prev.departmentId
+        }));
+        toast.success("Sarthi pre-filled issue details from your photo. Please review before submitting.");
+      }
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setAnalyzing(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -203,9 +239,24 @@ function ReportIssueContent() {
               id="image"
               type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
-              onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+              onChange={(e) => {
+                setImageFile(e.target.files?.[0] || null);
+                setAnalysisSummary(null);
+              }}
             />
             <span className="field-hint">JPEG, PNG, WebP, or GIF up to 5 MB.</span>
+            {imageFile && (
+              <button
+                type="button"
+                className="btn-outline btn-sm"
+                style={{ width: "fit-content", marginTop: 6 }}
+                onClick={handleAnalyzePhoto}
+                disabled={analyzing || submitting}
+              >
+                <Sparkles size={14} />
+                <span>{analyzing ? "Analyzing photo..." : "Analyze photo with Sarthi"}</span>
+              </button>
+            )}
           </div>
 
           <div className="field">
@@ -221,6 +272,16 @@ function ReportIssueContent() {
             />
           </div>
         </div>
+
+        {analysisSummary && (
+          <div className="alert alert-success" role="status">
+            <Sparkles size={15} />
+            <span>
+              <strong>Sarthi Photo Suggestion ({analysisSummary.confidence} confidence):</strong>{" "}
+              {analysisSummary.issueType} — fields pre-filled below. You can edit any detail before submitting.
+            </span>
+          </div>
+        )}
 
         <div style={{ display: "flex", gap: 12, justifyContent: "flex-end", flexWrap: "wrap" }}>
           <button type="button" className="btn-outline" onClick={() => router.back()}>

@@ -12,6 +12,7 @@ const issueRoutes = require("./routes/issueRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const pollRoutes = require("./routes/pollRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 
 const app = express();
 
@@ -66,6 +67,7 @@ app.use("/api/issues", issueRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/polls", pollRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/ai", aiRoutes);
 
 // 404 + Centralized Error Handler
 app.use(notFoundHandler);

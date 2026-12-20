@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import Logo from "./Logo";
 import OrbitalLogoLoader from "./OrbitalLogoLoader";
+import SarthiAssistant from "./SarthiAssistant";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
 import { api, subscribeApiActivity } from "@/lib/api";
@@ -292,6 +293,7 @@ export default function AppShell({ children }) {
             </div>
           </div>
         </footer>
+        <SarthiAssistant />
       </div>
     );
   }
@@ -502,6 +504,7 @@ export default function AppShell({ children }) {
 
         <main className="portal-main page-enter">{children}</main>
       </div>
+      <SarthiAssistant />
     </div>
   );
 }
