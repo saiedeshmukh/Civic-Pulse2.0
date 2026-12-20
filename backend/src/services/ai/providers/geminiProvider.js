@@ -1,5 +1,123 @@
 const env = require("../../../config/env");
-const { AiProviderError, parseJsonObject } = require("./nvidiaProvider");
+const {
+  AiProviderError,
+  parseJsonObject,
+  classifyHttpFailure,
+  readSafeErrorDetail,
+  redactSecret
+} = require("./nvidiaProvider");
+
+async function requestGeminiSingle(
+  {
+    apiKey,
+    model,
+    contents,
+    systemPrompt,
+    temperature,
+    maxTokens,
+    jsonMode,
+    timeoutMs,
+    maxRetries,
+    fetchFn
+  }
+) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    model
+  )}:generateContent`;
+
+  let lastErr = null;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const payload = {
+        contents,
+        generationConfig: {
+          temperature,
+          maxOutputTokens: Math.max(256, Number(maxTokens) || 800)
+        }
+      };
+
+      if (systemPrompt) {
+        payload.systemInstruction = {
+          parts: [{ text: systemPrompt }]
+        };
+      }
+      if (jsonMode) {
+        payload.generationConfig.responseMimeType = "application/json";
+      }
+
+      const res = await fetchFn(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+
+      if (!res.ok) {
+        const detail = typeof res.text === "function" ? await readSafeErrorDetail(res, [apiKey]) : "";
+        const classified = classifyHttpFailure(res.status, detail);
+        throw new AiProviderError(
+          detail ? `Gemini API (${res.status}): ${detail}` : `Gemini API returned status ${res.status}`,
+          {
+            provider: "gemini",
+            code: classified.code,
+            category: classified.category,
+            status: res.status,
+            retryable: classified.retryable
+          }
+        );
+      }
+
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const text = parts
+        .map((p) => p?.text || "")
+        .join("")
+        .trim();
+
+      if (!text) {
+        throw new AiProviderError("Gemini returned an empty response.", {
+          provider: "gemini",
+          code: "EMPTY_RESPONSE",
+          category: "endpoint_error",
+          status: 502,
+          retryable: true
+        });
+      }
+
+      return {
+        provider: "gemini",
+        model,
+        httpStatus: res.status,
+        text,
+        json: jsonMode ? parseJsonObject(text) : null
+      };
+    } catch (err) {
+      const isAbort = err?.name === "TimeoutError" || err?.name === "AbortError";
+      const wrapped =
+        err instanceof AiProviderError
+          ? err
+          : new AiProviderError(
+              isAbort ? "Gemini request timed out" : redactSecret(err.message || "Gemini request failed", [apiKey]),
+              {
+                provider: "gemini",
+                code: isAbort ? "TIMEOUT" : "NETWORK_ERROR",
+                category: "network_failure",
+                status: isAbort ? 504 : 502,
+                retryable: true
+              }
+            );
+      lastErr = wrapped;
+      if (!wrapped.retryable || attempt >= maxRetries) {
+        throw wrapped;
+      }
+    }
+  }
+
+  throw lastErr;
+}
 
 /**
  * Google Gemini REST client used for multimodal image inspection,
@@ -19,13 +137,16 @@ async function callGemini(
   deps = {}
 ) {
   const apiKey = deps.apiKey ?? env.GEMINI_API_KEY;
-  const model = deps.model ?? env.GEMINI_MODEL;
+  const primaryModel = deps.model ?? env.GEMINI_MODEL;
+  const fallbackModel =
+    deps.fallbackModel !== undefined ? deps.fallbackModel : env.GEMINI_FALLBACK_MODEL;
   const fetchFn = deps.fetchImpl ?? fetch;
 
   if (!apiKey) {
     throw new AiProviderError("Gemini provider is not configured.", {
       provider: "gemini",
       code: "NOT_CONFIGURED",
+      category: "missing_key",
       status: 503,
       retryable: false
     });
@@ -60,91 +181,43 @@ async function callGemini(
     });
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
-  )}:generateContent`;
+  try {
+    return await requestGeminiSingle({
+      apiKey,
+      model: primaryModel,
+      contents,
+      systemPrompt,
+      temperature,
+      maxTokens,
+      jsonMode,
+      timeoutMs,
+      maxRetries,
+      fetchFn
+    });
+  } catch (err) {
+    const canTryFallback =
+      Boolean(fallbackModel) &&
+      fallbackModel !== primaryModel &&
+      err?.category !== "invalid_key" &&
+      err?.category !== "missing_key";
 
-  let lastErr = null;
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
-    try {
-      const payload = {
-        contents,
-        generationConfig: {
-          temperature,
-          maxOutputTokens: maxTokens
-        }
-      };
-
-      if (systemPrompt) {
-        payload.systemInstruction = {
-          parts: [{ text: systemPrompt }]
-        };
-      }
-      if (jsonMode) {
-        payload.generationConfig.responseMimeType = "application/json";
-      }
-
-      const res = await fetchFn(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
-        },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(timeoutMs)
-      });
-
-      if (!res.ok) {
-        const retryable = res.status === 429 || res.status >= 500;
-        throw new AiProviderError(`Gemini API returned status ${res.status}`, {
-          provider: "gemini",
-          code: `HTTP_${res.status}`,
-          status: res.status,
-          retryable
-        });
-      }
-
-      const data = await res.json();
-      const parts = data?.candidates?.[0]?.content?.parts || [];
-      const text = parts
-        .map((p) => p?.text || "")
-        .join("")
-        .trim();
-
-      if (!text) {
-        throw new AiProviderError("Gemini returned an empty response.", {
-          provider: "gemini",
-          code: "EMPTY_RESPONSE",
-          status: 502,
-          retryable: true
-        });
-      }
-
-      return {
-        provider: "gemini",
-        model,
-        text,
-        json: jsonMode ? parseJsonObject(text) : null
-      };
-    } catch (err) {
-      const isAbort = err?.name === "TimeoutError" || err?.name === "AbortError";
-      const wrapped =
-        err instanceof AiProviderError
-          ? err
-          : new AiProviderError(isAbort ? "Gemini request timed out" : err.message || "Gemini request failed", {
-              provider: "gemini",
-              code: isAbort ? "TIMEOUT" : "NETWORK_ERROR",
-              status: isAbort ? 504 : 502,
-              retryable: true
-            });
-      lastErr = wrapped;
-      if (!wrapped.retryable || attempt >= maxRetries) {
-        throw wrapped;
-      }
+    if (!canTryFallback) {
+      throw err;
     }
-  }
 
-  throw lastErr;
+    return requestGeminiSingle({
+      apiKey,
+      model: fallbackModel,
+      contents,
+      systemPrompt,
+      temperature,
+      maxTokens,
+      jsonMode,
+      timeoutMs,
+      maxRetries: 0,
+      fetchFn
+    });
+  }
 }
 
 module.exports = { callGemini };
