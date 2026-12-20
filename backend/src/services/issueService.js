@@ -21,6 +21,15 @@ function populateIssueQuery(query) {
     .populate("statusHistory.changedBy", "name role");
 }
 
+function populateIssueListQuery(query) {
+  return query
+    .select("-statusHistory")
+    .populate("reportedBy", "name email ward role")
+    .populate("assignedDepartment", "name code email phone")
+    .populate("assignedTo", "name email")
+    .lean();
+}
+
 async function generateTrackingId() {
   const year = new Date().getFullYear();
   for (let attempt = 0; attempt < 10; attempt++) {
@@ -164,6 +173,7 @@ async function createIssueRecord({ user, payload = {}, file = null }) {
 
 module.exports = {
   populateIssueQuery,
+  populateIssueListQuery,
   generateTrackingId,
   findDepartmentForCategory,
   validateStatusTransition,

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, ExternalLink, MapPin, ShieldAlert, Sparkles } from "lucide-react";
 import { PriorityBadge, StatusBadge } from "./StatusBadge";
@@ -18,9 +19,12 @@ export default function SarthiMessage({ msg, onNavigate }) {
 
       <div className={`sarthi-bubble ${isUser ? "is-user" : "is-assistant"}`}>
         {(msg.previewImage || msg.imageUrl) && (
-          <img
+          <Image
             src={msg.previewImage || resolveImageUrl(msg.imageUrl)}
             alt="Attached civic issue"
+            width={320}
+            height={160}
+            unoptimized
             className="sarthi-msg-img"
           />
         )}

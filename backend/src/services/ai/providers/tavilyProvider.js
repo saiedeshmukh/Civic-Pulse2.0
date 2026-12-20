@@ -1,5 +1,10 @@
 const env = require("../../../config/env");
-const { AiProviderError } = require("./nvidiaProvider");
+const {
+  AiProviderError,
+  classifyHttpFailure,
+  readSafeErrorDetail,
+  redactSecret
+} = require("./nvidiaProvider");
 
 /**
  * Tavily Search API client for verified government schemes, municipal policies,
@@ -21,6 +26,7 @@ async function searchTavily(
     throw new AiProviderError("Tavily provider is not configured.", {
       provider: "tavily",
       code: "NOT_CONFIGURED",
+      category: "missing_key",
       status: 503,
       retryable: false
     });
@@ -28,7 +34,7 @@ async function searchTavily(
 
   const cleanQuery = String(query || "").trim().slice(0, 350);
   if (!cleanQuery) {
-    return { provider: "tavily", results: [] };
+    return { provider: "tavily", httpStatus: 200, results: [] };
   }
 
   try {
@@ -48,12 +54,18 @@ async function searchTavily(
     });
 
     if (!res.ok) {
-      throw new AiProviderError(`Tavily API returned status ${res.status}`, {
-        provider: "tavily",
-        code: `HTTP_${res.status}`,
-        status: res.status,
-        retryable: res.status >= 500 || res.status === 429
-      });
+      const detail = typeof res.text === "function" ? await readSafeErrorDetail(res, [apiKey]) : "";
+      const classified = classifyHttpFailure(res.status, detail);
+      throw new AiProviderError(
+        detail ? `Tavily API (${res.status}): ${detail}` : `Tavily API returned status ${res.status}`,
+        {
+          provider: "tavily",
+          code: classified.code,
+          category: classified.category,
+          status: res.status,
+          retryable: classified.retryable
+        }
+      );
     }
 
     const data = await res.json();
@@ -67,16 +79,18 @@ async function searchTavily(
 
     return {
       provider: "tavily",
+      httpStatus: res.status,
       results
     };
   } catch (err) {
     if (err instanceof AiProviderError) throw err;
     const isAbort = err?.name === "TimeoutError" || err?.name === "AbortError";
     throw new AiProviderError(
-      isAbort ? "Tavily search timed out" : err.message || "Tavily search failed",
+      isAbort ? "Tavily search timed out" : redactSecret(err.message || "Tavily search failed", [apiKey]),
       {
         provider: "tavily",
         code: isAbort ? "TIMEOUT" : "NETWORK_ERROR",
+        category: "network_failure",
         status: isAbort ? 504 : 502,
         retryable: true
       }

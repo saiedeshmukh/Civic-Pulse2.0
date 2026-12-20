@@ -1,95 +1,96 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  MotionConfig,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform
-} from "framer-motion";
+import { useRouter } from "next/navigation";
+import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  Activity,
   Building2,
-  ClipboardCheck,
-  FileText,
-  MapPin,
-  ShieldCheck,
-  Sparkles,
-  TrendingUp,
-  Vote,
-  Bell,
-  Droplets,
-  Route,
   CloudRain,
-  Trash2,
-  Lightbulb,
+  Compass,
+  Droplets,
   HeartPulse,
-  Trees,
-  Compass
+  Lightbulb,
+  Route,
+  Search,
+  Trash2,
+  Trees
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/constants";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ErrorBanner, EmptyState } from "@/components/States";
 import { SkeletonList } from "@/components/Skeletons";
-import { AnimatedBarList, DonutMetric } from "@/components/Charts";
-import {
-  AnimatedCounter,
-  HeroCivicGraphic,
-  ServiceIllustration,
-  StorytellingCivicGraphic
-} from "@/components/LandingVisuals";
+import { AnimatedBarList } from "@/components/Charts";
+import { CivicSkylineArt, ServiceIllustration } from "@/components/LandingVisuals";
 
 const EASE = [0.22, 1, 0.36, 1];
 
-const SERVICE_CARDS = [
+const SERVICE_AREAS = [
   {
     key: "roads",
-    badge: "Fix it faster",
+    index: "A",
     title: "Roads & Drainage",
     description:
-      "Report potholes, damaged pavements, and blocked storm drains with location pins and photo evidence.",
-    href: "/issues",
-    cta: "Explore issues"
+      "Potholes, damaged pavements, and blocked storm drains routed to public works with photo evidence.",
+    href: "/issues?category=Roads",
+    cta: "Browse road reports"
   },
   {
     key: "water",
-    badge: "Clean & reliable",
+    index: "B",
     title: "Water & Sanitation",
     description:
-      "Flag pipeline leaks, water shortages, and overflowing waste bins for rapid municipal dispatch.",
-    href: "/issues",
-    cta: "Explore issues"
+      "Pipeline leaks, low pressure alerts, and missed waste collection escalated directly to utility teams.",
+    href: "/issues?category=Water",
+    cta: "Browse water reports"
   },
   {
     key: "lights",
-    badge: "Brighter streets",
+    index: "C",
     title: "Streetlights & Safety",
     description:
-      "Keep public walkways well lit and secure by escalating faulty lights and neighborhood hazards.",
-    href: "/issues",
-    cta: "Explore issues"
+      "Outages on public walkways, damaged poles, and neighborhood hazards tracked until inspected.",
+    href: "/issues?category=Streetlights",
+    cta: "Browse lighting reports"
   },
   {
     key: "polls",
-    badge: "Shape your ward",
-    title: "Community & Polls",
+    index: "D",
+    title: "Community Polls",
     description:
-      "Cast one verified vote per proposal and help prioritize local budgets and civic improvements.",
+      "One verified vote per resident on local ward priorities, maintenance schedules, and civic budgets.",
     href: "/polls",
-    cta: "Join polls"
+    cta: "Open active polls"
   }
 ];
 
-const CAPABILITIES = [
-  { icon: FileText, label: "Unique Tracking IDs" },
-  { icon: Building2, label: "Department Routing" },
-  { icon: Bell, label: "Live Status Updates" },
-  { icon: Vote, label: "Verified Polls" },
-  { icon: ShieldCheck, label: "Public Accountability" }
+const WORKFLOW_STEPS = [
+  {
+    step: "01",
+    title: "Complaint logged",
+    detail:
+      "A resident files the issue with location, category, and optional photos. A unique tracking ID is issued right away."
+  },
+  {
+    step: "02",
+    title: "Review & department routing",
+    detail:
+      "Municipal staff verify submitted details and assign the responsible department based on service area."
+  },
+  {
+    step: "03",
+    title: "Field progress & remarks",
+    detail:
+      "Department officers update complaint status and post plain-language remarks as repair work proceeds."
+  },
+  {
+    step: "04",
+    title: "Verified closure",
+    detail:
+      "When resolved, the reporter is notified automatically and the complete status log remains publicly traceable."
+  }
 ];
 
 function getDepartmentIcon(dept) {
@@ -106,25 +107,17 @@ function getDepartmentIcon(dept) {
 }
 
 export default function LandingPage() {
+  const router = useRouter();
+  const reduced = useReducedMotion();
   const [summary, setSummary] = useState(null);
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deptLoading, setDeptLoading] = useState(true);
   const [error, setError] = useState("");
   const [deptError, setDeptError] = useState("");
-  const reduced = useReducedMotion();
-  const storyRef = useRef(null);
+  const [lookupId, setLookupId] = useState("");
 
-  const { scrollYProgress } = useScroll({
-    target: storyRef,
-    offset: ["start end", "end start"]
-  });
-
-  const parallaxWordLeft = useTransform(scrollYProgress, [0, 1], [-24, 24]);
-  const parallaxWordRight = useTransform(scrollYProgress, [0, 1], [24, -24]);
-  const parallaxCorner = useTransform(scrollYProgress, [0, 1], [14, -14]);
-
-  const loadSummary = async () => {
+  const loadSummary = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -135,9 +128,9 @@ export default function LandingPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  const loadDepartments = async () => {
+  const loadDepartments = useCallback(async () => {
     setDeptLoading(true);
     setDeptError("");
     try {
@@ -151,499 +144,365 @@ export default function LandingPage() {
     } finally {
       setDeptLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     loadSummary();
     loadDepartments();
-  }, []);
+  }, [loadSummary, loadDepartments]);
 
-  const reveal = reduced
-    ? { initial: false, whileInView: { opacity: 1 } }
-    : {
-        initial: { opacity: 0, y: 24 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: "some" },
-        transition: { duration: 0.6, ease: EASE }
-      };
+  const handleLookup = (e) => {
+    e.preventDefault();
+    const cleaned = lookupId.trim().toUpperCase();
+    if (!cleaned) {
+      router.push("/issues");
+      return;
+    }
+    router.push(`/issues/${encodeURIComponent(cleaned)}`);
+  };
+
+  const totalIssues = summary?.totalIssues ?? null;
+  const resolvedIssues = summary?.resolvedIssues ?? null;
+  const openIssues =
+    totalIssues !== null && resolvedIssues !== null
+      ? Math.max(0, totalIssues - resolvedIssues)
+      : null;
+  const resolutionRate = summary?.resolutionRate ?? null;
+  const recentIssues = summary?.recentIssues || [];
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="lp-page">
-        {/* 1. FULL-BLEED CINEMATIC DIAGONAL HERO */}
-        <section className="lp-hero-band">
-          <div className="lp-hero-orb lp-hero-orb-a" aria-hidden="true" />
-          <div className="lp-hero-orb lp-hero-orb-b" aria-hidden="true" />
+      <div className="gz-page">
+        {/* MASTHEAD DATELINE */}
+        <div className="gz-dateline">
+          <span className="gz-dateline-title">CivicPulse Public Register</span>
+        </div>
 
-          <div className="lp-container lp-hero-grid">
-            <motion.div
-              className="lp-hero-copy"
-              initial={reduced ? false : { opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: EASE }}
-            >
-              <div className="lp-hero-badges">
-                <span className="lp-eyebrow">
-                  <Activity size={13} />
-                  <span>Live Municipal Operations</span>
-                </span>
-                <Link href="/login" className="lp-demo-pill">
-                  <Sparkles size={12} />
-                  <span>Demo Available</span>
-                </Link>
-              </div>
-
-              <h1 className="lp-hero-title">
-                Your City.{" "}
-                <em className="lp-hero-accent">Your Voice.</em>{" "}
-                Better Civic Services.
-              </h1>
-
-              <p className="lp-hero-text">
-                Report local street, water, lighting, and sanitation problems in
-                seconds. Follow every complaint with a unique tracking ID,
-                transparent department routing, and live community polls.
-              </p>
-
-              <div className="lp-hero-actions">
-                <Link href="/register" className="lp-btn-hero-primary">
-                  <span>Report an Issue</span>
-                  <ArrowRight size={16} />
-                </Link>
-                <Link href="/login" className="lp-btn-hero-secondary">
-                  <span>Try Demo Account</span>
-                </Link>
-              </div>
-
-              <Link href="/issues" className="lp-hero-inline-link">
-                <span>Explore Public Issue Board</span>
-                <ArrowRight size={14} />
+        {/* ASYMMETRIC EDITORIAL OPENING + ARCHITECTURAL MUNICIPAL SKYLINE */}
+        <section className="gz-opening">
+          <div className="gz-opening-main">
+            <h1 className="gz-display">
+              Public works, tracked in the open from report to repair.
+            </h1>
+            <p className="gz-lead">
+              A shared municipal ledger connecting residents, city administrators,
+              and field departments. Every complaint receives a tracking ID, an
+              assigned owner, and an auditable timeline.
+            </p>
+            <div className="gz-cta-row">
+              <Link href="/register" className="btn-primary">
+                <span>File a complaint</span>
+                <ArrowRight size={15} />
               </Link>
-            </motion.div>
-
-            <div className="lp-hero-visual">
-              <HeroCivicGraphic />
+              <Link href="/login" className="gz-underline-link">
+                Sign in or try demo accounts
+              </Link>
             </div>
+
+            <form onSubmit={handleLookup} className="gz-inline-lookup" aria-label="Complaint tracking lookup">
+              <div className="gz-lookup-input-wrap">
+                <Search size={14} className="gz-lookup-icon" aria-hidden="true" />
+                <input
+                  id="gz-track-input"
+                  type="text"
+                  value={lookupId}
+                  onChange={(e) => setLookupId(e.target.value)}
+                  placeholder="Track by ID (e.g. CP-2026-1001)"
+                  aria-label="Enter complaint tracking ID"
+                  autoComplete="off"
+                />
+              </div>
+              <button type="submit" className="btn-outline">
+                Lookup
+              </button>
+            </form>
+          </div>
+
+          <div className="gz-opening-visual">
+            <CivicSkylineArt />
           </div>
         </section>
 
-        {/* 2. OVERLAPPING FLOATING STATISTICS STRIP */}
-        <section className="lp-stats-section" aria-label="Platform statistics">
-          <div className="lp-container">
-            <motion.div
-              className="lp-stats-strip"
-              initial={reduced ? false : { opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.25, ease: EASE }}
-            >
-              <div className="lp-stat-cell">
-                <span className="lp-stat-icon">
-                  <ClipboardCheck size={20} />
-                </span>
-                <div className="lp-stat-content">
-                  <strong>
-                    <AnimatedCounter value={summary?.totalIssues} />
-                  </strong>
-                  <span>Reports logged</span>
-                </div>
-              </div>
+        <ErrorBanner message={error} onRetry={loadSummary} />
 
-              <div className="lp-stat-cell">
-                <span className="lp-stat-icon lp-stat-icon-teal">
-                  <TrendingUp size={20} />
-                </span>
-                <div className="lp-stat-content">
-                  <strong>
-                    <AnimatedCounter value={summary?.resolutionRate} suffix="%" />
-                  </strong>
-                  <span>Resolution rate</span>
-                </div>
-              </div>
-
-              <div className="lp-stat-cell">
-                <span className="lp-stat-icon lp-stat-icon-gold">
-                  <Building2 size={20} />
-                </span>
-                <div className="lp-stat-content">
-                  <strong>
-                    <AnimatedCounter value={summary?.activeDepartments} />
-                  </strong>
-                  <span>Active departments</span>
-                </div>
-              </div>
-
-              <div className="lp-stat-cell">
-                <span className="lp-stat-icon lp-stat-icon-coral">
-                  <Vote size={20} />
-                </span>
-                <div className="lp-stat-content">
-                  <strong>
-                    <AnimatedCounter value={summary?.activePolls} />
-                  </strong>
-                  <span>Open polls</span>
-                </div>
-              </div>
-            </motion.div>
+        {/* 01 / LIVE PUBLIC REGISTER FIRST */}
+        <section className="gz-section">
+          <div className="gz-section-bar">
+            <span className="gz-section-idx">01</span>
+            <span className="gz-section-tag">Public register</span>
+            <Link href="/issues" className="gz-section-action">
+              Open full searchable board <ArrowRight size={13} />
+            </Link>
           </div>
-        </section>
 
-        {/* 3. CIVIC SERVICE & CATEGORY SHOWCASE (4-Column Editorial Grid) */}
-        <section className="lp-section lp-services-section">
-          <div className="lp-floating-pill" aria-hidden="true" />
-          <div className="lp-container">
-            <motion.div className="lp-section-head-center" {...reveal}>
-              <h2 className="lp-section-title">
-                Empowering Cleaner, Safer Neighborhoods Across Every Service
-              </h2>
-              <p className="lp-section-subtitle">
-                From everyday maintenance to community-wide priorities, CivicPulse
-                connects residents directly with responsible municipal teams.
-              </p>
-            </motion.div>
-
-            <div className="lp-services-grid">
-              {SERVICE_CARDS.map((card, idx) => (
-                <motion.article
-                  key={card.key}
-                  className="lp-service-card"
-                  initial={reduced ? false : { opacity: 0, y: 26 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: "some" }}
-                  transition={{ duration: 0.52, delay: idx * 0.08, ease: EASE }}
-                >
-                  <div className={`lp-service-media lp-service-media-${card.key}`}>
-                    <span className="lp-service-tilt-badge">{card.badge}</span>
-                    <ServiceIllustration variant={card.key} />
-                  </div>
-                  <div className="lp-service-body">
-                    <h3 className="lp-service-title">
-                      <span className="lp-service-dot" aria-hidden="true" />
-                      {card.title}
-                    </h3>
-                    <p className="lp-service-desc">{card.description}</p>
-                    <Link href={card.href} className="lp-service-link">
-                      <span>{card.cta}</span>
-                      <ArrowRight size={14} />
-                    </Link>
-                  </div>
-                </motion.article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 4. LARGE VISUAL STORYTELLING SECTION WITH OUTLINED TYPOGRAPHY */}
-        <section className="lp-section lp-story-section" ref={storyRef}>
-          <div className="lp-container lp-story-container">
-            <motion.span
-              className="lp-outline-word lp-outline-word-top"
-              style={reduced ? undefined : { x: parallaxWordLeft }}
-              aria-hidden="true"
-            >
-              better
-            </motion.span>
-            <motion.span
-              className="lp-outline-word lp-outline-word-side"
-              style={reduced ? undefined : { y: parallaxWordRight }}
-              aria-hidden="true"
-            >
-              cities
-            </motion.span>
-
-            <motion.div
-              className="lp-story-block-tl"
-              style={reduced ? undefined : { y: parallaxCorner }}
-              aria-hidden="true"
-            />
-            <motion.div
-              className="lp-story-block-br"
-              style={reduced ? undefined : { y: parallaxCorner }}
-              aria-hidden="true"
-            />
-
-            <motion.div className="lp-story-frame" {...reveal}>
-              <div className="lp-story-frame-head">
-                <span className="lp-story-eyebrow">Municipal Accountability</span>
-                <h2 className="lp-story-title">
-                  Real-Time Tracking,{" "}
-                  <em className="lp-story-accent">From Report to Resolution</em>
-                </h2>
-                <p className="lp-story-sub">
-                  Every submitted issue receives a unique ID, enters a verified
-                  department workflow, and delivers transparent status updates to
-                  citizens at each step.
+          <div className="gz-register-grid">
+            <aside className="gz-register-rail">
+              <div className="gz-big-stat">
+                <span className="gz-micro-label">City-wide resolution rate</span>
+                <strong className="gz-big-num">
+                  {resolutionRate !== null ? `${resolutionRate}%` : "—"}
+                </strong>
+                <p className="gz-big-caption">
+                  {resolvedIssues ?? "—"} closed of {totalIssues ?? "—"} logged · {openIssues ?? "—"} currently open
                 </p>
               </div>
 
-              <StorytellingCivicGraphic />
+              <div className="gz-rail-divider" />
 
-              <div className="lp-story-actions">
-                <Link href="/issues" className="lp-btn-hero-primary">
-                  <span>View Live Public Board</span>
-                  <ArrowRight size={16} />
-                </Link>
-                <Link href="/login" className="lp-btn-hero-secondary">
-                  <span>Try Demo Account</span>
-                </Link>
+              <div>
+                <span className="gz-micro-label" style={{ marginBottom: 12, display: "block" }}>
+                  Complaints by category
+                </span>
+                <AnimatedBarList
+                  items={summary?.categoryBreakdown || []}
+                  labelKey="category"
+                  valueKey="count"
+                  emptyText="Categories populate as reports arrive."
+                />
               </div>
-            </motion.div>
+            </aside>
 
-            {/* Capability Strip (echoes reference logo strip) */}
-            <motion.div className="lp-capabilities" {...reveal}>
-              <span className="lp-capabilities-label">
-                BUILT FOR TRANSPARENT MUNICIPAL OPERATIONS WITH
-              </span>
-              <div className="lp-capabilities-row">
-                {CAPABILITIES.map((cap) => {
-                  const Icon = cap.icon;
-                  return (
-                    <div key={cap.label} className="lp-cap-tile">
-                      <Icon size={16} />
-                      <span>{cap.label}</span>
-                    </div>
-                  );
-                })}
+            <div className="gz-ledger-col">
+              <div className="gz-ledger-intro">
+                <h2>Recent complaints across wards</h2>
+                <p>Select any tracking ID to inspect department remarks and full status history.</p>
               </div>
-            </motion.div>
+
+              {loading ? (
+                <SkeletonList rows={5} />
+              ) : recentIssues.length === 0 ? (
+                <EmptyState
+                  title="No public complaints yet"
+                  message="Submitted issues will appear here automatically."
+                />
+              ) : (
+                <div className="gz-table-wrap">
+                  <table className="gz-table">
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Issue &amp; location</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th className="gz-col-right">Filed</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {recentIssues.map((issue) => (
+                        <tr
+                          key={issue._id}
+                          className="gz-table-row-link"
+                          onClick={() => router.push(`/issues/${issue.trackingId}`)}
+                        >
+                          <td data-label="ID">
+                            <Link
+                              href={`/issues/${issue.trackingId}`}
+                              className="tracking-code"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {issue.trackingId}
+                            </Link>
+                          </td>
+                          <td data-label="Issue">
+                            <Link
+                              href={`/issues/${issue.trackingId}`}
+                              className="gz-row-title"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {issue.title}
+                            </Link>
+                            <span className="gz-row-sub">
+                              {issue.category} · {issue.location}
+                            </span>
+                          </td>
+                          <td data-label="Department" className="gz-row-dept">
+                            {issue.assignedDepartment?.name || (
+                              <span className="gz-unassigned">Unassigned</span>
+                            )}
+                          </td>
+                          <td data-label="Status">
+                            <StatusBadge status={issue.status} />
+                          </td>
+                          <td data-label="Filed" className="gz-col-right gz-row-date">
+                            {formatDate(issue.createdAt)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         </section>
 
-        {/* 5. HOW IT WORKS (3 Elegant Feature Cards) */}
-        <section className="lp-section lp-workflow-section">
-          <div className="lp-container">
-            <motion.div className="lp-section-head-center" {...reveal}>
-              <h2 className="lp-section-title">How CivicPulse Works</h2>
-              <p className="lp-section-subtitle">
-                Three transparent steps from spotting an issue to seeing it closed.
-              </p>
-            </motion.div>
+        {/* 02 / SERVICE AREAS */}
+        <section className="gz-section">
+          <div className="gz-section-bar">
+            <span className="gz-section-idx">02</span>
+            <span className="gz-section-tag">Service areas</span>
+            <span className="gz-section-note">Direct routing to responsible municipal teams</span>
+          </div>
 
-            <div className="grid-3 lp-steps-grid">
-              {[
-                {
-                  num: "1",
-                  icon: null,
-                  title: "Submit with tracking ID",
-                  text: "Citizens file issues with category, location, and optional photo evidence. The backend assigns a unique tracking ID immediately."
-                },
-                {
-                  num: null,
-                  icon: ShieldCheck,
-                  title: "Verified department routing",
-                  text: "Administrators assign the responsible department and enforce valid status transitions from Pending to Resolved."
-                },
-                {
-                  num: null,
-                  icon: Vote,
-                  title: "Citizen alerts & polls",
-                  text: "Receive notifications on every status change and cast one verified vote per poll to guide local ward budgets."
-                }
-              ].map((step, idx) => {
-                const Icon = step.icon;
+          <div className="gz-spread-grid">
+            {SERVICE_AREAS.map((area) => (
+              <article key={area.key} className="gz-spread-item">
+                <div className={`gz-spread-art gz-art-${area.key}`}>
+                  <ServiceIllustration variant={area.key} />
+                </div>
+                <div className="gz-spread-copy">
+                  <span className="gz-spread-index">{area.index}</span>
+                  <h3>{area.title}</h3>
+                  <p>{area.description}</p>
+                  <Link href={area.href} className="gz-spread-link">
+                    <span>{area.cta}</span>
+                    <ArrowRight size={13} />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* 03 / ACCOUNTABILITY WORKFLOW */}
+        <section className="gz-section">
+          <div className="gz-section-bar">
+            <span className="gz-section-idx">03</span>
+            <span className="gz-section-tag">Accountability workflow</span>
+            <span className="gz-section-note">Every transition logged and timestamped</span>
+          </div>
+
+          <div className="gz-process-split">
+            <div className="gz-process-rail">
+              <h2>How a complaint moves to closure</h2>
+              <p>
+                Status updates follow a controlled sequence enforced by the API.
+                Citizens receive automatic notifications whenever a report is
+                assigned, updated, or resolved.
+              </p>
+              <div className="gz-lifecycle-inline" aria-label="Status sequence">
+                <span>Pending</span>
+                <span aria-hidden="true">→</span>
+                <span>Under Review</span>
+                <span aria-hidden="true">→</span>
+                <span>Assigned</span>
+                <span aria-hidden="true">→</span>
+                <span>In Progress</span>
+                <span aria-hidden="true">→</span>
+                <span>Resolved</span>
+              </div>
+            </div>
+
+            <ol className="gz-process-list">
+              {WORKFLOW_STEPS.map((item) => (
+                <li key={item.step} className="gz-process-row">
+                  <span className="gz-process-num">{item.step}</span>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* 04 / OUR DEPARTMENTS (Real Backend Data) */}
+        <section className="gz-section lp-departments-section" aria-labelledby="our-departments-heading">
+          <div className="gz-section-bar">
+            <span className="gz-section-idx">04</span>
+            <span className="gz-section-tag">Our departments</span>
+            <span className="gz-section-note">Live roster from municipal records</span>
+          </div>
+
+          <div className="lp-dept-head">
+            <h2 id="our-departments-heading" className="lp-dept-heading">
+              Connecting Citizens with the Right Departments
+            </h2>
+            <p className="lp-dept-sub">
+              Every civic issue reaches the municipal department responsible for
+              resolving it.
+            </p>
+          </div>
+
+          <ErrorBanner message={deptError} onRetry={loadDepartments} />
+
+          {deptLoading ? (
+            <div className="lp-dept-grid">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="lp-dept-card lp-dept-skeleton">
+                  <div className="lp-dept-card-top">
+                    <span className="skeleton" style={{ width: 46, height: 46, borderRadius: 12 }} />
+                    <span className="skeleton skeleton-pill" style={{ width: 52, height: 24 }} />
+                  </div>
+                  <div className="skeleton skeleton-line w-60" style={{ height: 18 }} />
+                  <div className="skeleton skeleton-line w-100" />
+                  <div className="skeleton skeleton-line w-80" />
+                </div>
+              ))}
+            </div>
+          ) : !deptError && departments.length === 0 ? (
+            <EmptyState
+              title="No departments available"
+              message="Active municipal departments will appear here once configured."
+            />
+          ) : (
+            <div className="lp-dept-grid">
+              {departments.map((dept, idx) => {
+                const Icon = getDepartmentIcon(dept);
+                const total = dept.stats?.totalIssues ?? 0;
+                const resolved = dept.stats?.resolvedIssues ?? 0;
                 return (
-                  <motion.div
-                    key={step.title}
-                    className="step-card lp-step-card"
+                  <motion.article
+                    key={dept._id || dept.code}
+                    className="lp-dept-card"
                     initial={reduced ? false : { opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: "some" }}
-                    transition={{ duration: 0.48, delay: idx * 0.08, ease: EASE }}
+                    transition={{ duration: 0.45, delay: idx * 0.06, ease: EASE }}
                   >
-                    <span className="step-num">
-                      {Icon ? <Icon size={16} /> : step.num}
-                    </span>
-                    <h3>{step.title}</h3>
-                    <p>{step.text}</p>
-                  </motion.div>
+                    <div className="lp-dept-card-top">
+                      <span className="lp-dept-icon" aria-hidden="true">
+                        <Icon size={22} strokeWidth={1.9} />
+                      </span>
+                      {dept.code && (
+                        <span className="tracking-code lp-dept-code">{dept.code}</span>
+                      )}
+                    </div>
+                    <h3 className="lp-dept-title">{dept.name}</h3>
+                    <p className="lp-dept-desc">
+                      {dept.description ||
+                        "Handles assigned municipal issues and service requests."}
+                    </p>
+                    <div className="lp-dept-meta">
+                      <span>{total} {total === 1 ? "report" : "reports"}</span>
+                      <span className="lp-dept-meta-sep" aria-hidden="true">·</span>
+                      <span>{resolved} resolved</span>
+                    </div>
+                  </motion.article>
                 );
               })}
             </div>
-          </div>
+          )}
         </section>
 
-        {/* 6. OUR DEPARTMENTS (Real Backend Data) */}
-        <section className="lp-section lp-departments-section" aria-labelledby="our-departments-heading">
-          <div className="lp-container">
-            <motion.div className="lp-section-head-center" {...reveal}>
-              <span className="lp-dept-eyebrow">Our Departments</span>
-              <h2 id="our-departments-heading" className="lp-section-title">
-                Connecting Citizens with the Right Departments
-              </h2>
-              <p className="lp-section-subtitle">
-                Every civic issue reaches the municipal department responsible for
-                resolving it.
-              </p>
-            </motion.div>
-
-            <ErrorBanner message={deptError} onRetry={loadDepartments} />
-
-            {deptLoading ? (
-              <div className="lp-dept-grid">
-                {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <div key={i} className="lp-dept-card lp-dept-skeleton">
-                    <div className="lp-dept-card-top">
-                      <span className="skeleton" style={{ width: 46, height: 46, borderRadius: 12 }} />
-                      <span className="skeleton skeleton-pill" style={{ width: 52, height: 24 }} />
-                    </div>
-                    <div className="skeleton skeleton-line w-60" style={{ height: 18 }} />
-                    <div className="skeleton skeleton-line w-100" />
-                    <div className="skeleton skeleton-line w-80" />
-                  </div>
-                ))}
-              </div>
-            ) : !deptError && departments.length === 0 ? (
-              <EmptyState
-                title="No departments available"
-                message="Active municipal departments will appear here once configured."
-              />
-            ) : (
-              <div className="lp-dept-grid">
-                {departments.map((dept, idx) => {
-                  const Icon = getDepartmentIcon(dept);
-                  const total = dept.stats?.totalIssues ?? 0;
-                  const resolved = dept.stats?.resolvedIssues ?? 0;
-                  return (
-                    <motion.article
-                      key={dept._id || dept.code}
-                      className="lp-dept-card"
-                      initial={reduced ? false : { opacity: 0, y: 24 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: "some" }}
-                      transition={{ duration: 0.48, delay: idx * 0.06, ease: EASE }}
-                    >
-                      <div className="lp-dept-card-top">
-                        <span className="lp-dept-icon" aria-hidden="true">
-                          <Icon size={22} strokeWidth={1.9} />
-                        </span>
-                        {dept.code && (
-                          <span className="tracking-code lp-dept-code">{dept.code}</span>
-                        )}
-                      </div>
-                      <h3 className="lp-dept-title">{dept.name}</h3>
-                      <p className="lp-dept-desc">
-                        {dept.description ||
-                          "Handles assigned municipal issues and service requests."}
-                      </p>
-                      <div className="lp-dept-meta">
-                        <span>{total} {total === 1 ? "report" : "reports"}</span>
-                        <span className="lp-dept-meta-sep" aria-hidden="true">·</span>
-                        <span>{resolved} resolved</span>
-                      </div>
-                    </motion.article>
-                  );
-                })}
-              </div>
-            )}
+        {/* QUIET OPEN CLOSING ROW */}
+        <section className="gz-closing">
+          <div>
+            <h2>File a report or inspect the staff desks</h2>
+            <p>
+              Register as a citizen to log complaints and vote in ward polls, or
+              sign in with a seeded account to explore administration and department queues.
+            </p>
           </div>
-        </section>
-
-        {/* 7. LIVE PUBLIC REPORTS & RESOLUTION PULSE (Real API Data) */}
-        <section className="lp-section lp-live-section">
-          <div className="lp-container">
-            <ErrorBanner message={error} onRetry={loadSummary} />
-
-            <div className="split-grid lp-live-grid">
-              <motion.div className="card lp-live-card" {...reveal}>
-                <div className="card-header">
-                  <h2 className="card-title">Recent public reports</h2>
-                  <Link href="/issues" className="link-accent">
-                    View all
-                  </Link>
-                </div>
-
-                {loading ? (
-                  <SkeletonList rows={4} />
-                ) : !summary || summary.recentIssues.length === 0 ? (
-                  <EmptyState
-                    title="No issues reported yet"
-                    message="Recent community complaints will appear here once filed."
-                  />
-                ) : (
-                  <div className="row-list">
-                    {summary.recentIssues.map((issue) => (
-                      <Link
-                        key={issue._id}
-                        href={`/issues/${issue.trackingId}`}
-                        className="row-item"
-                      >
-                        <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0, flex: 1 }}>
-                          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                            <span className="tracking-code">{issue.trackingId}</span>
-                            <strong style={{ overflowWrap: "break-word" }}>{issue.title}</strong>
-                          </div>
-                          <span
-                            style={{
-                              fontSize: 12.5,
-                              color: "var(--ivory-muted)",
-                              display: "inline-flex",
-                              gap: 10,
-                              alignItems: "center",
-                              flexWrap: "wrap"
-                            }}
-                          >
-                            <span style={{ display: "inline-flex", gap: 4, alignItems: "center" }}>
-                              <MapPin size={12} /> {issue.location}
-                            </span>
-                            <span>{issue.category}</span>
-                            <span>{formatDate(issue.createdAt)}</span>
-                          </span>
-                        </div>
-                        <StatusBadge status={issue.status} />
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </motion.div>
-
-              <motion.div className="card form-stack lp-live-card" {...reveal}>
-                <h2 className="card-title">Resolution pulse</h2>
-                <DonutMetric
-                  value={summary?.resolvedIssues || 0}
-                  total={summary?.totalIssues || 0}
-                  label="Resolved"
-                  sublabel={
-                    summary
-                      ? `${summary.resolvedIssues} of ${summary.totalIssues} reports closed`
-                      : "Connecting to live database..."
-                  }
-                />
-                <div style={{ borderTop: "1px solid var(--border)", paddingTop: 16 }}>
-                  <h3 style={{ fontSize: 14, fontWeight: 600, marginBottom: 12, color: "var(--ivory-soft)" }}>
-                    Reports by category
-                  </h3>
-                  <AnimatedBarList
-                    items={summary?.categoryBreakdown || []}
-                    labelKey="category"
-                    valueKey="count"
-                    emptyText="No category data yet."
-                  />
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </section>
-
-        {/* 7. CLOSING CALL-TO-ACTION BAND */}
-        <section className="lp-cta-band">
-          <div className="lp-container">
-            <motion.div className="lp-cta-inner" {...reveal}>
-              <h2 className="lp-cta-title">
-                Ready to shape a more responsive city?
-              </h2>
-              <p className="lp-cta-sub">
-                Start filing reports in seconds or explore the Citizen, Department,
-                and Administrator portals right away using the built-in demo login.
-              </p>
-              <div className="lp-hero-actions lp-cta-actions">
-                <Link href="/register" className="lp-btn-hero-primary">
-                  <span>Report an Issue</span>
-                  <ArrowRight size={16} />
-                </Link>
-                <Link href="/login" className="lp-btn-hero-secondary">
-                  <span>Try Demo Account</span>
-                </Link>
-              </div>
-            </motion.div>
+          <div className="gz-cta-row">
+            <Link href="/register" className="btn-primary">
+              <span>Create citizen account</span>
+              <ArrowRight size={15} />
+            </Link>
+            <Link href="/login" className="btn-outline">
+              Sign in
+            </Link>
           </div>
         </section>
       </div>

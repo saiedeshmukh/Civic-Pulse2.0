@@ -86,11 +86,16 @@ export async function apiRequest(endpoint, options = {}) {
   inFlightCount += 1;
   notifyActivity();
 
+  const controller = new AbortController();
+  const timeoutMs = options.timeoutMs ?? 12000;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
   let response;
   try {
     response = await fetch(url, {
       method,
       headers,
+      signal: controller.signal,
       body:
         body === undefined
           ? undefined
@@ -98,12 +103,19 @@ export async function apiRequest(endpoint, options = {}) {
           ? body
           : JSON.stringify(body)
     });
-  } catch {
+  } catch (err) {
+    if (err?.name === "AbortError") {
+      throw new ApiError(
+        "Request timed out. Please check that the backend API is responding.",
+        0
+      );
+    }
     throw new ApiError(
       "Unable to reach the server. Please verify the backend API is running.",
       0
     );
   } finally {
+    clearTimeout(timeoutId);
     inFlightCount = Math.max(0, inFlightCount - 1);
     notifyActivity();
   }

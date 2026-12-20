@@ -95,12 +95,18 @@ function AdminIssuesContent() {
 
       <div className="filter-bar">
         <input
+          id="admin-issues-search"
+          name="search"
           type="text"
+          aria-label="Search admin issues"
           placeholder="Search tracking ID, title, or location..."
           value={filters.search}
           onChange={(e) => setFilters((p) => ({ ...p, search: e.target.value, page: 1 }))}
         />
         <select
+          id="admin-issues-category"
+          name="category"
+          aria-label="Filter by category"
           value={filters.category}
           onChange={(e) => setFilters((p) => ({ ...p, category: e.target.value, page: 1 }))}
         >
@@ -110,6 +116,9 @@ function AdminIssuesContent() {
           ))}
         </select>
         <select
+          id="admin-issues-status"
+          name="status"
+          aria-label="Filter by status"
           value={filters.status}
           onChange={(e) => setFilters((p) => ({ ...p, status: e.target.value, page: 1 }))}
         >

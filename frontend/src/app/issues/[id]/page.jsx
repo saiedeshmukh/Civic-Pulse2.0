@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, ThumbsUp } from "lucide-react";
@@ -188,9 +189,12 @@ export default function IssueDetailPage() {
         <div className="page-stack">
           <div className="card form-stack">
             {issue.imageUrl && (
-              <img
+              <Image
                 src={resolveImageUrl(issue.imageUrl)}
                 alt={issue.title}
+                width={800}
+                height={360}
+                unoptimized
                 className="detail-image"
               />
             )}
